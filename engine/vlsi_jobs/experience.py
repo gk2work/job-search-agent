@@ -38,6 +38,10 @@ _FRESHER = re.compile(
     r"\b(intern|internship|new (?:college )?grad(?:uate)?|fresher|graduate trainee|co-?op|early career)\b",
     re.IGNORECASE,
 )
+# "8+ years in CPU verification", but not "4+ weeks and 2 years of paid leave".
+_SKILL_FOLLOWS = re.compile(
+    r"\s+(?:in|of)\s+(?!paid|the\b|our\b|a\b|leave|growth|innovation|history|business)", re.IGNORECASE
+)
 MAX_PLAUSIBLE = 25
 
 
@@ -54,7 +58,8 @@ def parse_experience(title: str, description: str) -> tuple[int | None, int | No
     for line in description.splitlines():
         for match in _RANGE.finditer(line):
             window = line[max(0, match.start() - 80) : match.end() + 80]
-            if not _CONTEXT.search(window):
+            whole_line = match.group(0).strip() == line.strip(" .•-*·")
+            if not (_CONTEXT.search(window) or _SKILL_FOLLOWS.match(line, match.end()) or whole_line):
                 continue
             low = _number(match.group(1))
             high = _number(match.group(3)) if match.group(3) else None

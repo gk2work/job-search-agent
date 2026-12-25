@@ -14,6 +14,10 @@ from vlsi_jobs.experience import parse_experience
         ("At least 10 (ten) years of industry experience", (10, None)),
         ("For over 50 years our experience has shaped the industry", (None, None)),
         ("Our 3 year plan is ambitious", (None, None)),
+        ("You bring 8+ years in CPU verification", (8, None)),
+        ("6-10 years", (6, 10)),
+        ("Get 2 years of paid leave", (None, None)),
+        ("In your first year with us", (None, None)),
         ("", (None, None)),
     ],
 )
