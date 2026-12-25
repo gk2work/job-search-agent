@@ -34,6 +34,15 @@ To try it quickly, use `refresh --company tenstorrent`.
    description decide. If neither is convincing, the job is marked `unclear`, not guessed.
 4. **Store.** Jobs that have disappeared are closed. If a site is down, nothing is closed.
 
+## Accuracy
+
+On 200 jobs not used for tuning, 184 (92.0%) were sorted correctly in December 2026. With this
+sample size the true figure is probably between 87% and 95%. An answer counts as correct if it
+matches the main label or another domain noted as fair for a mixed role; on the main label alone
+it is 79.5%. The labels were made by Claude, which also wrote the rules, and have not yet been
+checked by a VLSI engineer. If you tune the rules on this set, draw a new one before quoting a
+figure.
+
 ## Teach it
 
 Edit `vlsi_jobs/data/taxonomy.yaml` to add a tool, job title or domain, then run
