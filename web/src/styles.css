@@ -1,0 +1,323 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f2f5f8, #0f161d);
+  --panel: light-dark(#ffffff, #17212b);
+  --ink: light-dark(#16232f, #e4ebf1);
+  --soft: light-dark(#516170, #9fb0bf);
+  --line: light-dark(#ccd6df, #2e3c49);
+  --accent: light-dark(#0f5ea8, #7cbcf5);
+  --on-accent: light-dark(#ffffff, #0b1a28);
+  --bad: light-dark(#b3261e, #ff9d94);
+  --warn-bg: light-dark(#fdf1d3, #3a2f12);
+  --bad-bg: light-dark(#fde8e6, #411d1a);
+  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+h1:focus,
+fieldset:focus {
+  outline: none;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-weight: 700;
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.steps [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 2px var(--accent);
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lead {
+  max-width: 62ch;
+  margin: 0 0 28px;
+  font-size: 1.08rem;
+  color: var(--soft);
+}
+.quiet,
+.help {
+  max-width: 68ch;
+  margin: 4px 0 12px;
+  font-size: 0.92rem;
+  color: var(--soft);
+}
+.help.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+.message {
+  max-width: 68ch;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+.warn {
+  background: var(--warn-bg);
+}
+.message.bad {
+  background: var(--bad-bg);
+}
+
+button,
+select,
+input[type='number'] {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.link {
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.link:hover:not(:disabled) {
+  border-color: transparent;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 24px 0;
+}
+
+.drop {
+  margin-bottom: 20px;
+  padding: 44px 24px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  text-align: center;
+}
+.drop.over {
+  border-color: var(--accent);
+}
+.drop p {
+  margin: 12px 0 0;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 28px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+legend + * {
+  clear: both;
+}
+fieldset > label {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+.found {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.found li {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.found h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.share {
+  margin-left: 6px;
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+blockquote {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+cite {
+  display: block;
+  font-size: 0.85rem;
+  font-style: normal;
+  color: var(--soft);
+}
+
+/* The domain picker borrows the hatched layer palette of a chip layout editor. */
+.layers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px 28px;
+}
+.layer h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.layer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.layer label:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.layer input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.swatch {
+  flex: none;
+  width: 30px;
+  height: 18px;
+  border: 1.5px solid var(--metal);
+  background: repeating-linear-gradient(var(--angle), var(--metal) 0 1.5px, transparent 1.5px 5px);
+}
+.layer :checked + .swatch {
+  background: var(--metal);
+}
+.layer-0 { --metal: light-dark(#2468b4, #74b0ee); --angle: 45deg; }
+.layer-1 { --metal: light-dark(#b8325a, #f0849f); --angle: -45deg; }
+.layer-2 { --metal: light-dark(#2b7d4f, #6fc792); --angle: 90deg; }
+.layer-3 { --metal: light-dark(#a1640a, #e5ae5a); --angle: 0deg; }
+.layer-4 { --metal: light-dark(#6d4bb0, #b49bea); --angle: 60deg; }
+.layer-5 { --metal: light-dark(#147a80, #62c3c9); --angle: -60deg; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.chips button {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 18px;
+}
+.chips [aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#years {
+  width: 110px;
+}
+
+.jobs {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.jobs li {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.jobs h2 {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+  overflow-wrap: anywhere;
+}
+.jobs a {
+  color: var(--accent);
+}
+.jobs p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.94rem;
+}
+.jobs strong {
+  color: var(--ink);
+  font-weight: 600;
+}
