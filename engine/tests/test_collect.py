@@ -169,7 +169,7 @@ def test_greenhouse_double_escaped_html_and_repeat_adverts(store):
         )
 
     assert run(site, store, GREEN).added == 2
-    [only] = store.search(domain="physical_design", country="in")
+    [only] = store.search(domains=["physical_design"], country="in")
     assert only.description == "Innovus & CTS"
 
 

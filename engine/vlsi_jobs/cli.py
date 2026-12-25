@@ -42,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--country", help="two-letter code, such as IN")
     p.add_argument("--years", type=int, help="your years of experience")
     p.add_argument("--limit", type=int, default=20)
+    p = commands.add_parser("serve", help="run the website on this computer")
+    p.add_argument("--port", type=int, default=8000)
     commands.add_parser("stats", help="count open jobs by domain")
     commands.add_parser("companies", help="show covered companies and known gaps")
     commands.add_parser("reclassify", help="re-sort stored jobs after editing the knowledge base")
@@ -74,8 +76,16 @@ def main(argv: list[str] | None = None) -> int:
         names = {k: d.name for k, d in load_taxonomy().domains.items()}
         for row in store.counts():
             print(f"{names.get(row.domain, row.status):38} {row.total:5}   India {row.india}")
+    elif args.command == "serve":
+        import uvicorn
+
+        from .api import create_app
+
+        uvicorn.run(create_app(store), host="127.0.0.1", port=args.port)
     else:
-        for row in store.search(domain=args.domain, country=args.country, years=args.years, limit=args.limit):
+        domains = [args.domain] if args.domain else None
+        found = store.search(domains=domains, country=args.country, years=args.years, limit=args.limit)
+        for row in found:
             low, high = row.experience_min, row.experience_max
             years = "years not stated" if low is None else f"{low}-{high} yrs" if high else f"{low}+ yrs"
             print(f"{row.title}\n  {row.company_id} | {row.location} | {years} | {row.posted_on}")

@@ -57,11 +57,13 @@ def ranges_by_line(lines: list[str], today: date) -> list[list[Months]]:
     """Ranges on each line, including ones that a narrow column wrapped onto the next line."""
     found = [ranges(line, today) for line in lines]
     for i in range(len(lines) - 1):
-        if not found[i] and not found[i + 1]:
-            found[i] = ranges(f"{lines[i]} {lines[i + 1]}", today)
-        elif not found[i] and (joined := ranges(f"{lines[i]} {lines[i + 1]}", today)) != found[i + 1]:
-            # "Jul" / "2018 - Jun 2021": the month was left behind on the line above.
+        if found[i] or not lines[i] or not lines[i + 1]:
+            continue
+        joined = ranges(f"{lines[i]} {lines[i + 1]}", today)
+        # Changed by joining: "Jul" / "2018 - Jun 2021" left its month on the line above.
+        if joined != found[i + 1]:
             found[i], found[i + 1] = joined, []
+            lines = [*lines[: i + 1], "", *lines[i + 2 :]]  # its dates are now accounted for
     return found
 
 

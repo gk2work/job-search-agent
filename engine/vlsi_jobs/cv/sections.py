@@ -50,6 +50,12 @@ _COMPILED = [(kind, re.compile(pattern, re.IGNORECASE)) for kind, pattern in _HE
 _INLINE = re.compile(r"^([A-Za-z&/ .]{3,40}?)\s*(?::|\s[-–—]\s|:-)\s*(\S.*)$")
 
 
+# "Dec 2023" / "– Present": the dash here is not a bullet.
+_REST_OF_DATES = re.compile(
+    r"\s*[-–—]\s*(present|current|now|till|to date|date|[a-z]{3,9}\.?\s*\d{4}|\d)", re.IGNORECASE
+)
+
+
 @dataclass
 class Line:
     section: str
@@ -76,8 +82,8 @@ def split(text: str) -> list[Line]:
         plain = raw.lstrip(" \t•*–-—▪●>➢§|:").rstrip(" \t|:")
         if not plain:
             continue
-        # A sentence that happens to end in "experience" is not a heading.
-        kind = None if raw.rstrip().endswith((".", ",")) else _heading(plain)
+        # Nor is a heading the tail of a sentence, or a word wrapped from the line above.
+        kind = None if raw.rstrip().endswith((".", ",")) or plain[0].islower() else _heading(plain)
         if kind:
             current = kind
             continue
@@ -85,7 +91,9 @@ def split(text: str) -> list[Line]:
         if inline and (kind := _heading(inline[1])):
             current = kind
             plain = inline[2]
-        if lines and lines[-1].section == current and _continues(lines[-1].text, raw):
+        if lines and lines[-1].text[-1:].isdigit() and _REST_OF_DATES.match(raw):
+            lines[-1].text += " " + raw.strip()
+        elif lines and lines[-1].section == current and _continues(lines[-1].text, raw):
             lines[-1].text += " " + plain
         else:
             lines.append(Line(current, plain))

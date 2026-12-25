@@ -134,18 +134,18 @@ class Store:
     def search(
         self,
         *,
-        domain: str | None = None,
+        domains: list[str] | None = None,
         country: str | None = None,
-        years: int | None = None,
-        limit: int = 20,
+        years: float | None = None,
+        limit: int | None = 20,
     ) -> list[sa.Row]:
         """Open jobs, newest first, with repeat adverts removed."""
         newest = (
             sa.select(sa.func.max(jobs.c.id)).where(jobs.c.closed_at.is_(None)).group_by(jobs.c.fingerprint)
         )
         query = sa.select(jobs).where(jobs.c.id.in_(newest), jobs.c.status == "classified")
-        if domain:
-            query = query.where(jobs.c.domain == domain)
+        if domains:
+            query = query.where(jobs.c.domain.in_(domains))
         if country:
             query = query.where(jobs.c.country == country.upper())
         if years is not None:
