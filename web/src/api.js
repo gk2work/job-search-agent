@@ -29,6 +29,9 @@ export const getOptions = () => request('/api/options')
 export const readCv = (file) => request('/api/cv', { method: 'POST', body: file })
 export const findJobs = (profile) => send('POST', '/api/jobs', search(profile))
 
+export const getHelp = (id, profile) => send('POST', `/api/jobs/${id}/help`, search(profile))
+export const matchCv = (id, file) => request(`/api/jobs/${id}/cv`, { method: 'POST', body: file })
+
 export const getMe = () => request('/api/me')
 export const askForCode = (email) => send('POST', '/api/sign-in', { email })
 export const sendCode = (ticket, code) => send('POST', '/api/sign-in/code', { ticket, code })

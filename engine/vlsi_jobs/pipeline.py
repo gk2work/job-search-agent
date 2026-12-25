@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .classify import classify, is_plausible_title
+from .classify import classify, is_plausible_title, names_chip_work
 from .connectors import CONNECTORS
 from .experience import parse_experience
 from .http import FetchError, NotFound, PoliteClient
@@ -41,7 +41,8 @@ async def refresh_company(
         return report
 
     report.listed, report.warnings = len(listing.postings), listing.warnings
-    relevant = [p for p in listing.postings if is_plausible_title(p.title)]
+    wanted = names_chip_work if company.mixed else is_plausible_title
+    relevant = [p for p in listing.postings if wanted(p.title)]
     known = store.open_titles(company.id)
     new = [
         p
@@ -65,7 +66,7 @@ async def refresh_company(
                 return
         store.save(
             posting,
-            classify(posting.title, posting.description),
+            classify(posting.title, posting.description, mixed_employer=company.mixed),
             parse_experience(posting.title, posting.description),
         )
         report.added += 1

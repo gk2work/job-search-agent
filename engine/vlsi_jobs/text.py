@@ -17,6 +17,14 @@ def mentions_india(text: str | None) -> bool:
     return bool(_INDIA.search(text or ""))
 
 
+_MARKUP = re.compile(r"</?(?:p|li|ul|div|span|br|b|strong)\b[^>]*>", re.IGNORECASE)
+
+
+def tidy(text: str) -> str:
+    """Text without the tags that remain when a site escapes its HTML twice."""
+    return html_to_text(text) if _MARKUP.search(text) else text
+
+
 def html_to_text(value: str | None) -> str:
     """Plain text with one line per paragraph or bullet."""
     text = _TAG.sub(" ", _BLOCK.sub("\n", value or ""))

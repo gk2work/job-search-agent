@@ -12,6 +12,8 @@ import sqlalchemy as sa
 from .classify import Classification
 from .match import job_skills
 from .models import Posting
+from .taxonomy import load_companies
+from .text import tidy
 
 metadata = sa.MetaData()
 
@@ -120,12 +122,14 @@ class Store:
     def reclassify(self, classify_job: Any, parse_experience: Any) -> int:
         """Apply an edited knowledge base to stored jobs without fetching them again."""
         with self.engine.connect() as db:
-            rows = db.execute(sa.select(jobs.c.id, jobs.c.title, jobs.c.description)).all()
+            rows = db.execute(sa.select(jobs.c.id, jobs.c.company_id, jobs.c.title, jobs.c.description)).all()
+        mixed = {c.id for c in load_companies()[0] if c.mixed}
         # Worked out before writing, so the database is locked only for a moment.
         changes = []
         for row in rows:
-            result = classify_job(row.title, row.description)
-            low, high = parse_experience(row.title, row.description)
+            text = tidy(row.description)
+            result = classify_job(row.title, text, mixed_employer=row.company_id in mixed)
+            low, high = parse_experience(row.title, text)
             changes.append(
                 {
                     "job": row.id,
@@ -133,7 +137,9 @@ class Store:
                     "domain": result.domain,
                     "secondary_domains": result.secondary,
                     "reasons": result.reasons,
-                    "skills": list(job_skills(row.description)),
+                    "description": text,
+                    "fingerprint": fingerprint(Posting(row.company_id, "", row.title, "", description=text)),
+                    "skills": list(job_skills(text)),
                     "experience_min": low,
                     "experience_max": high,
                 }
@@ -176,14 +182,14 @@ class Store:
         with self.engine.connect() as db:
             return db.execute(sa.select(jobs).where(jobs.c.id == job_id)).one_or_none()
 
-    def still_open(self, adverts: list[tuple[str, str]]) -> set[tuple[str, str]]:
-        """Which of these (company_id, external_id) pairs are still advertised."""
+    def still_open(self, adverts: list[tuple[str, str]]) -> dict[tuple[str, str], int]:
+        """Job ids of those (company_id, external_id) pairs that are still advertised."""
         key = sa.tuple_(jobs.c.company_id, jobs.c.external_id)
-        query = sa.select(jobs.c.company_id, jobs.c.external_id).where(
+        query = sa.select(jobs.c.id, jobs.c.company_id, jobs.c.external_id).where(
             key.in_(adverts), jobs.c.closed_at.is_(None)
         )
         with self.engine.connect() as db:
-            return {tuple(row) for row in db.execute(query)} if adverts else set()
+            return {(r.company_id, r.external_id): r.id for r in db.execute(query)} if adverts else {}
 
     def counts(self) -> list[sa.Row]:
         india = sa.func.sum(sa.case((jobs.c.country == "IN", 1), else_=0)).label("india")

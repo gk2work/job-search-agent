@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Account from './Account'
+import Apply from './Apply'
 import { dropProfile, getMe, getOptions, putProfile, signOut } from './api'
 import ChooseProfile from './ChooseProfile'
 import Confirm from './Confirm'
@@ -8,7 +9,7 @@ import Privacy from './Privacy'
 import { go, useRoute } from './route'
 import SignIn from './SignIn'
 import StopAlerts from './StopAlerts'
-import { deleteProfile, loadProfile, sameProfile, saveProfile } from './storage'
+import { deleteAnswers, deleteProfile, loadProfile, sameProfile, saveProfile } from './storage'
 import Tracker from './Tracker'
 import Upload from './Upload'
 
@@ -17,7 +18,17 @@ const STEPS = [
   ['profile', 'Check profile'],
   ['jobs', 'See jobs'],
 ]
-const PAGES = ['upload', 'profile', 'jobs', 'tracker', 'sign-in', 'account', 'privacy', 'stop-alerts']
+const PAGES = [
+  'upload',
+  'profile',
+  'jobs',
+  'apply',
+  'tracker',
+  'sign-in',
+  'account',
+  'privacy',
+  'stop-alerts',
+]
 
 export default function App() {
   const [page, detail] = useRoute()
@@ -36,7 +47,7 @@ export default function App() {
   const profile = user ? user.profile : local
 
   let view = PAGES.includes(page) ? page : profile ? 'jobs' : 'upload'
-  if (view === 'jobs' && !profile) view = 'upload'
+  if ((view === 'jobs' || view === 'apply') && !profile) view = 'upload'
   if (view === 'account' && !user) view = 'sign-in'
   if (view === 'sign-in' && user) view = clash ? 'choose' : 'account'
   const ready = options && me
@@ -64,6 +75,7 @@ export default function App() {
 
   function clear() {
     deleteProfile()
+    deleteAnswers()
     setLocal(null)
     setDraft(null)
     setUnconfirmed(false)
@@ -108,6 +120,7 @@ export default function App() {
       changeUser({ profile: null, alerts: 'off' })
     }
     deleteProfile()
+    deleteAnswers()
     setLocal(null)
     setDraft(null)
     go('upload')
@@ -214,6 +227,9 @@ export default function App() {
             onEdit={() => go('profile')}
             onForget={forget}
           />
+        )}
+        {ready && view === 'apply' && (
+          <Apply key={detail} id={detail} options={options} profile={profile} user={user} guard={guard} />
         )}
         {ready && view === 'tracker' && (
           <Tracker key={user?.email} user={user} guard={guard} onSignIn={() => askToSignIn('tracker')} />

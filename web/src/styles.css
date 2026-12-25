@@ -489,3 +489,54 @@ summary {
   cursor: pointer;
   color: var(--accent);
 }
+
+main .button.primary {
+  color: var(--on-accent);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+}
+h3 {
+  margin: 20px 0 4px;
+  font-size: 1rem;
+}
+.asks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.asks li {
+  margin: 0 0 12px;
+}
+.asks blockquote {
+  margin: 2px 0 0;
+  max-width: 68ch;
+  color: var(--soft);
+  font-size: 0.94rem;
+}
+.choice {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 10px;
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+.choice.top input {
+  flex: none;
+  margin-top: 3px;
+}
+label.over,
+.answer label {
+  display: block;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.answer .row {
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 4px 0 0;
+}
+.answer input {
+  min-width: 0;
+}

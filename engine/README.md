@@ -99,12 +99,26 @@ to the top. Jobs with a very large gap are left out, and the page says how many.
 no years, the level in its title is used ("Senior", "Staff"); if there is no level either, the job is
 never called a strong match. 80 and over is strong, 65 and over is good, the rest partial.
 
+## Preparing an application
+
+From any job, "Prepare application" shows each skill the advert names next to the sentence that asks for
+it. If the person chooses their CV, `vlsi_jobs/apply.py` picks up to six of their own lines about work
+and projects that answer the advert, and points out skills the CV leaves out.
+
+The browser then drafts a short cover letter from those facts and the lines they tick. It is a plain
+template, not AI writing, so it cannot invent experience, but it needs a personal touch. The letter and
+the "usual answers" (notice period, salary and so on) never reach the server. The person applies on the
+employer's own page: **nothing is ever submitted for them.**
+
 ## How it works
 
 1. **List.** On sites with a public sitemap, jobs in India are read; add `--worldwide` for the
    rest. Other sites are read worldwide. Boards above 400 jobs are searched by VLSI term, and
    the output says when a search was cut short.
 2. **Skip.** Titles that are clearly another profession are dropped before their page is fetched.
+   A few large employers, such as Wipro and HCLTech, are marked `mixed` in `companies.yaml`: most of
+   their jobs are IT. There, only titles that point to chip work are opened, and the advert must use a
+   word found only in chip work (`chip_proof` in `taxonomy.yaml`).
 3. **Classify.** A title that names a domain settles it. Otherwise the tools and tasks in the
    description decide. If neither is convincing, the job is marked `unclear`, not guessed.
 4. **Store.** Jobs that have disappeared are closed. If a site is down, nothing is closed.
@@ -154,7 +168,8 @@ skill, then run `uv run vlsi-jobs reclassify` (about half a minute). Add a compa
 
 ## Rules for collecting
 
-- Obey `robots.txt`, identify ourselves honestly, and slow down when asked.
+- Obey `robots.txt`, including any delay it asks for and the rules of a page we are redirected to.
+  Identify ourselves honestly, and slow down when asked.
 - If a site refuses automated clients or shows a bot challenge, stop. Do not disguise the client
   or keep retrying. This rules out Workday sites (Intel, Broadcom, Cadence and others) unless the
   company gives permission; `vlsi-jobs companies` lists every gap.
@@ -167,6 +182,7 @@ uv run pytest
 uv run ruff check .
 uv run python eval/evaluate.py test         # accuracy on hand-labelled jobs
 uv run python eval/evaluate_cvs.py test     # accuracy on made-up CVs
+(cd ../web && npm test)                     # cover letter wording
 ```
 
 `eval/labels.csv` holds the labels. Job descriptions belong to the employers, so they stay in

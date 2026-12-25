@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
 import anyio
 import anyio.to_process
+import anyio.to_thread
+import sqlalchemy as sa
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .accounts import Accounts
+from .apply import lines_for_job, what_they_ask
 from .cv.profile import build_profile
 from .cv.read import MAX_BYTES, UnreadableCV, read_cv
 from .limits import Limiter, visitor
@@ -42,6 +47,14 @@ def draft_profile(data: bytes) -> dict:
         return {"error": str(exc)}
 
 
+def _read_text(data: bytes) -> dict:
+    """Runs in a separate process, like `draft_profile`."""
+    try:
+        return {"text": read_cv(data)}
+    except UnreadableCV as exc:
+        return {"error": str(exc)}
+
+
 async def _body(request: Request) -> bytes:
     """Stops reading as soon as the limit is passed, whatever size the browser claims."""
     data = bytearray()
@@ -60,7 +73,7 @@ def _refusal(request: Request) -> JSONResponse | None:
     # Another website may not act as a signed-in visitor. Every current browser sends this header.
     if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
         return JSONResponse({"detail": "This request came from another website."}, 403)
-    if request.url.path != "/api/cv":
+    if not re.fullmatch(r"/api/(jobs/\d+/)?cv", request.url.path):
         size = request.headers.get("content-length", "0")
         if "transfer-encoding" in request.headers or not size.isdecimal() or int(size) > MAX_JSON:
             return JSONResponse({"detail": "This request is too large."}, 413)
@@ -111,23 +124,51 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
             "cities": list(CITIES),
         }
 
-    @app.post("/api/cv")
-    async def cv(request: Request) -> dict:
+    async def read_upload(request: Request, reader: Callable[[bytes], dict]) -> dict:
         limit(request, "cv", CVS_PER_HOUR, 3600)
         data = await _body(request)
-        profile = None
+        found = None
         with anyio.move_on_after(READ_SECONDS):
             try:
-                profile = await anyio.to_process.run_sync(
-                    draft_profile, data, cancellable=True, limiter=readers
-                )
+                found = await anyio.to_process.run_sync(reader, data, cancellable=True, limiter=readers)
             except anyio.BrokenWorkerProcess:
-                profile = None
-        if profile is None:
+                found = None
+        if found is None:
             raise HTTPException(422, "We could not read this file. Please try exporting it as a new PDF.")
-        if "error" in profile:
-            raise HTTPException(422, profile["error"])
-        return profile
+        if "error" in found:
+            raise HTTPException(422, found["error"])
+        return found
+
+    @app.post("/api/cv")
+    async def cv(request: Request) -> dict:
+        return await read_upload(request, draft_profile)
+
+    def find_job(job_id: int) -> sa.Row:
+        job = store.job(job_id)
+        if not job:
+            raise HTTPException(404, "This job is no longer in our list.")
+        return job
+
+    @app.post("/api/jobs/{job_id}/help")
+    def application_help(job_id: int, search: Search, request: Request) -> dict:
+        limit(request, "jobs", SEARCHES_PER_MINUTE, 60)
+        job = find_job(job_id)
+        return {
+            "title": job.title,
+            "company": company_names.get(job.company_id, job.company_id),
+            "cities": find_cities(job.location),
+            "domain": job.domain,
+            "url": safe_link(job.url),
+            "closed": job.closed_at is not None,
+            **what_they_ask(job, search),
+        }
+
+    @app.post("/api/jobs/{job_id}/cv")
+    async def cv_for_job(job_id: int, request: Request) -> dict:
+        """Lines from the CV that answer this advert. Like every CV, it is read and then forgotten."""
+        job = await anyio.to_thread.run_sync(find_job, job_id)
+        found = await read_upload(request, _read_text)
+        return lines_for_job(found["text"], job)
 
     people, who_is = people_router(store, accounts, mailer, settings, limit, company_names)
     app.include_router(people)

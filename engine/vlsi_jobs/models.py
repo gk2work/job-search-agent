@@ -10,6 +10,7 @@ class Company:
     name: str
     platform: str
     options: dict[str, str]
+    mixed: bool = False  # mostly other kinds of work, so a job must prove it is about chips
 
 
 @dataclass

@@ -68,6 +68,7 @@ function Entry({ job, guard, onChange, onRemove }) {
             Save notes
           </button>
         )}
+        {job.job && job.status === 'saved' && <a href={`#/apply/${job.job}`}>Prepare application</a>}
         <button
           className="link"
           disabled={busy}

@@ -28,6 +28,34 @@ export function deleteProfile() {
   }
 }
 
+// Answers to common form questions. They can include a salary, so they never leave this browser.
+const ANSWERS = 'vlsi-answers-v1'
+
+export function loadAnswers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ANSWERS))
+    return saved && typeof saved === 'object' ? saved : null
+  } catch {
+    return null
+  }
+}
+
+export function saveAnswers(answers) {
+  try {
+    localStorage.setItem(ANSWERS, JSON.stringify(answers))
+  } catch {
+    // As above.
+  }
+}
+
+export function deleteAnswers() {
+  try {
+    localStorage.removeItem(ANSWERS)
+  } catch {
+    // Nothing was stored.
+  }
+}
+
 export function sameProfile(a, b) {
   const text = (p) =>
     JSON.stringify([p.years, ...[p.domains, p.cities, p.skills].map((list) => [...list].sort())])

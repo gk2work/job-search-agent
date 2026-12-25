@@ -40,6 +40,7 @@ class Domain:
 class Taxonomy:
     domains: dict[str, Domain]
     chip_titles: tuple[Term, ...]
+    chip_proof: tuple[Term, ...]
     never: tuple[Term, ...]
     out_of_scope: tuple[Term, ...]
     equivalent_tools: dict[str, tuple[str, ...]]
@@ -88,6 +89,7 @@ def load_taxonomy() -> Taxonomy:
     return Taxonomy(
         domains=domains,
         chip_titles=_terms(raw["chip_titles"]),
+        chip_proof=_terms(raw["chip_proof"]),
         never=_terms(raw["out_of_scope"]["always"]),
         out_of_scope=_terms(raw["out_of_scope"]["titles"]),
         equivalent_tools={k: tuple(v) for k, v in raw["equivalent_tools"].items()},
@@ -123,7 +125,8 @@ def load_companies() -> tuple[list[Company], list[dict[str, str]]]:
             id=c["id"],
             name=c["name"],
             platform=c["platform"],
-            options={k: v for k, v in c.items() if k not in {"id", "name", "platform"}},
+            options={k: v for k, v in c.items() if k not in {"id", "name", "platform", "mixed"}},
+            mixed=c.get("mixed", False),
         )
         for c in raw["companies"]
     ]

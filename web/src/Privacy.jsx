@@ -7,7 +7,14 @@ export default function Privacy({ contact }) {
       <h2>Your CV</h2>
       <p>
         We read the file in memory to suggest a profile, then discard it. We don’t store it, write it to a log or
-        send it to another company.
+        send it to another company. The same goes when you match your CV to one job.
+      </p>
+
+      <h2>Preparing an application</h2>
+      <p>
+        Your cover letter is written in your browser and is not sent to us or saved. Your usual answers, such as
+        notice period and salary, are saved only in your browser. They are removed when you sign out, delete your
+        profile, or press “Delete these answers”.
       </p>
 
       <h2>Without an account</h2>

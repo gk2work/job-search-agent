@@ -86,9 +86,23 @@ def test_company_entries_are_complete():
         "oracle": {"host", "site"},
         "greenhouse": {"board"},
         "ashby": {"board"},
+        "lever": {"board"},
         "sitemap": {"sitemap", "job_url"},
     }
     assert len({c.id for c in companies}) == len(companies)
     for company in companies:
         assert company.options.keys() - {"city_in_url"} == needed[company.platform], company.id
     assert all(gap["reason"] for gap in unavailable)
+
+
+def test_mixed_employers_must_show_it_is_chip_work():
+    generic = "Writes test cases and tracks test coverage for a banking client."
+    assert classify("Test Engineer L3", generic).domain
+    assert classify("Test Engineer L3", generic, mixed_employer=True).status == "not_vlsi"
+    assert classify("PD Engineer", "", mixed_employer=True).domain == "physical_design"
+    assert classify("Test Engineer", "Debug ATPG patterns on the tester.", mixed_employer=True).domain
+
+
+def test_software_testing_is_not_chip_verification():
+    assert classify("Software Verification Engineer", "Regressions and coverage").status == "not_vlsi"
+    assert classify("Hardware Verification Engineer", "UVM").domain == "design_verification"

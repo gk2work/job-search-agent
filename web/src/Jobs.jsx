@@ -23,9 +23,12 @@ function Save({ job, user, guard, onSignIn }) {
   const [tracked, setTracked] = useState(job.tracked)
   const { busy, error, run } = useAction()
 
+  const prepare = <a href={`#/apply/${job.id}`}>Prepare application</a>
+
   if (user && tracked)
     return (
       <p className="row" role="status">
+        {prepare}
         <a href="#/tracker">In your tracker: {STATUSES[tracked.status]}</a>
       </p>
     )
@@ -39,6 +42,7 @@ function Save({ job, user, guard, onSignIn }) {
         >
           Save
         </button>
+        {prepare}
       </div>
       <Problem>{error}</Problem>
     </>

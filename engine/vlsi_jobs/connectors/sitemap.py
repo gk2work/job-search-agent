@@ -1,17 +1,22 @@
-"""Sites that list their jobs in a public sitemap and describe each one in schema.org format."""
+"""Sites that list their jobs in a public sitemap and describe each one in schema.org terms.
+
+Most do so in a JSON block. SAP SuccessFactors sites label parts of the page itself instead.
+"""
 
 from __future__ import annotations
 
 import html
 import json
 import re
-from datetime import date
+from datetime import date, datetime
+from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import unquote
 
 from ..http import FetchError, NotFound, PoliteClient
 from ..models import Company, Listing, Posting
-from ..text import country_from_location, html_to_text
+from ..places import find_cities
+from ..text import country_from_location, html_to_text, tidy
 
 _LOC = re.compile(r"<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>", re.DOTALL)
 _JSON_LD = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.DOTALL | re.IGNORECASE)
@@ -27,6 +32,75 @@ def _job_data(page: str) -> dict[str, Any] | None:
             if isinstance(item, dict) and item.get("@type") == "JobPosting":
                 return item
     return None
+
+
+class _Labelled(HTMLParser):
+    """Collects what is inside each itemprop="title" and itemprop="description"."""
+
+    VOID = frozenset({"area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.found: dict[str, list[str]] = {"title": [], "description": []}
+        self.name: str | None = None
+        self.tag, self.depth = "", 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.name:
+            self.found[self.name][-1] += self.get_starttag_text() or ""
+            self.depth += tag == self.tag
+        elif (name := dict(attrs).get("itemprop")) in self.found and tag not in self.VOID:
+            self.name, self.tag, self.depth = name, tag, 1
+            self.found[name].append("")
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.name:
+            self.found[self.name][-1] += f"<{tag}>"
+
+    def handle_endtag(self, tag: str) -> None:
+        if not self.name:
+            return
+        self.depth -= tag == self.tag
+        if self.depth:
+            self.found[self.name][-1] += f"</{tag}>"
+        else:
+            self.name = None
+
+    def handle_data(self, data: str) -> None:
+        if self.name:
+            self.found[self.name][-1] += data
+
+    def handle_entityref(self, name: str) -> None:
+        self.handle_data(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        self.handle_data(f"&#{name};")
+
+
+_START_DATE = re.compile(r"Posting Start Date:\s*(\d{1,2}/\d{1,2}/\d\d)\b")
+
+
+def _labelled_job(page: str, url: str) -> dict[str, Any] | None:
+    """The same facts as `_job_data`, from a SuccessFactors page."""
+    parser = _Labelled()
+    parser.feed(page)
+    title = next((t for t in map(html_to_text, parser.found["title"]) if t), None)
+    description = "\n".join(t for t in map(html_to_text, parser.found["description"]) if t)
+    if not title or not description:
+        return None
+    # The city and date are between the title and the advert, or the city is in the address.
+    start = page.rfind('itemprop="title"', 0, page.find('itemprop="description"'))
+    facts = " ".join(html_to_text("<" + page[start : page.find('itemprop="description"')]).split())
+    opening = "\n".join(description.splitlines()[:4])
+    address = re.sub(r"[-_/+]+", " ", unquote(url))
+    cities = find_cities(facts) or find_cities(address) or find_cities(opening)
+    started = _START_DATE.search(facts)
+    return {
+        "title": title,
+        "description": description,
+        "datePosted": str(datetime.strptime(started[1], "%m/%d/%y").date()) if started else None,
+        "jobLocation": [{"address": {"addressLocality": c, "addressCountry": "IN"}} for c in cities],
+    }
 
 
 def _places(data: dict[str, Any]) -> tuple[str, str | None]:
@@ -90,12 +164,13 @@ class Sitemap:
         )
 
     async def add_details(self, client: PoliteClient, company: Company, posting: Posting) -> Posting:
-        data = _job_data(await client.text(posting.url))
+        page = await client.text(posting.url)
+        data = _job_data(page) or _labelled_job(page, posting.url)
         if data is None:
             raise NotFound(posting.url)
         posting.title = html.unescape(data["title"]).strip()
         posting.location, posting.country = _places(data)
         posted = str(data.get("datePosted") or "")[:10]
         posting.posted_on = date.fromisoformat(posted) if re.fullmatch(r"\d{4}-\d\d-\d\d", posted) else None
-        posting.description = html_to_text(data.get("description"))
+        posting.description = tidy(html_to_text(data.get("description")))
         return posting

@@ -183,7 +183,7 @@ def people_router(
         accounts.delete(user.id)
         forget_cookie(response)
 
-    def show(entry: sa.Row, open_adverts: set | None = None) -> dict:
+    def show(entry: sa.Row, open_adverts: dict | None = None) -> dict:
         advert = (entry.company_id, entry.external_id)
         gone = open_adverts is not None and entry.company_id is not None and advert not in open_adverts
         return {
@@ -195,7 +195,7 @@ def people_router(
             "note": entry.note,
             "added_at": _iso(entry.added_at),
             "applied_at": _iso(entry.applied_at),
-            **({} if open_adverts is None else {"gone": gone}),
+            **({} if open_adverts is None else {"gone": gone, "job": open_adverts.get(advert)}),
         }
 
     @router.get("/tracked")

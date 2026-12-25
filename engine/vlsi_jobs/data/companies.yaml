@@ -9,6 +9,14 @@ companies:
   - {id: cerebras, name: Cerebras, platform: ashby, board: cerebras}
   - {id: credo, name: Credo, platform: ashby, board: credo}
   - {id: etched, name: Etched, platform: ashby, board: etched}
+  - {id: d_matrix, name: d-Matrix, platform: ashby, board: d-matrix}
+  - {id: axelera, name: Axelera AI, platform: ashby, board: axelera}
+  - {id: quadric, name: Quadric, platform: ashby, board: quadric}
+  - {id: graphcore, name: Graphcore, platform: greenhouse, board: graphcore}
+  - {id: baya_systems, name: Baya Systems, platform: greenhouse, board: bayasystems}
+  - {id: ethernovia, name: Ethernovia, platform: greenhouse, board: ethernovia}
+  - {id: omni_design, name: Omni Design, platform: lever, board: omnidesigntech}
+  - {id: velaura, name: Velaura AI, platform: lever, board: velaura}
   - {id: texas_instruments, name: Texas Instruments, platform: oracle, host: edbz.fa.us2.oraclecloud.com, site: CX}
   - {id: onsemi, name: onsemi, platform: oracle, host: hctz.fa.us2.oraclecloud.com, site: CX_1}
   # These sites publish a sitemap for bots and describe each job in schema.org format.
@@ -20,6 +28,15 @@ companies:
   - {id: nvidia, name: NVIDIA, platform: sitemap, sitemap: "https://jobs.nvidia.com/careers/sitemap.xml?domain=nvidia.com", job_url: "/careers/job/\\d+-(?P<slug>[^?]+)"}
   - {id: micron, name: Micron, platform: sitemap, sitemap: "https://careers.micron.com/careers/sitemap.xml?domain=micron.com", job_url: "/careers/job/\\d+-(?P<slug>[^?]+)"}
   - {id: cisco, name: Cisco, platform: sitemap, sitemap: "https://careers.cisco.com/global/en/sitemap_index.xml", job_url: "/job/[A-Z0-9]+/(?P<slug>.+)", city_in_url: false}
+  - {id: stmicro, name: STMicroelectronics, platform: sitemap, sitemap: "https://stmicroelectronics.eightfold.ai/careers/sitemap.xml?domain=stmicroelectronics.com", job_url: "/careers/job/\\d+-(?P<slug>[^?]+)"}
+  - {id: ericsson, name: Ericsson, platform: sitemap, sitemap: "https://jobs.ericsson.com/careers/sitemap.xml?domain=ericsson.com", job_url: "/careers/job/\\d+-(?P<slug>[^?]+)"}
+  # mixed: mostly IT and other engineering. Only titles that point to chip work are opened, and the
+  # advert must then prove it (see chip_proof in taxonomy.yaml).
+  - {id: wipro, name: Wipro, platform: sitemap, sitemap: "https://careers.wipro.com/sitemap.xml", job_url: "/job/(?P<slug>[^/]+)/\\d+", mixed: true}
+  - {id: capgemini, name: Capgemini, platform: sitemap, sitemap: "https://careers.capgemini.com/sitemap.xml", job_url: "/job/(?P<slug>[^/]+)/\\d+", mixed: true}
+  - {id: hcltech, name: HCLTech, platform: sitemap, sitemap: "https://careers.hcltech.com/sitemap.xml", job_url: "/job/(?P<slug>[^/]+)/\\d+", city_in_url: false, mixed: true}
+  - {id: quest_global, name: Quest Global, platform: sitemap, sitemap: "https://careers.quest-global.com/global/en/sitemap_index.xml", job_url: "/job/[^/]+/(?P<slug>.+)", city_in_url: false, mixed: true}
+  - {id: hpe, name: HPE, platform: sitemap, sitemap: "https://careers.hpe.com/us/en/sitemap_index.xml", job_url: "/job/[^/]+/(?P<slug>.+)", city_in_url: false, mixed: true}
 
 # Known gaps. Shown by `vlsi-jobs companies` so missing coverage is never hidden.
 unavailable:
@@ -28,8 +45,11 @@ unavailable:
   - {name: AMD, reason: feed did not respond}
   - {name: MediaTek, reason: no open feed found for India}
   - {name: Tessolve, reason: career site blocks automated clients}
-  - {name: Wipro VLSI, reason: "sitemap has 6,000+ mostly IT jobs; not built yet"}
-  - {name: HCL, reason: no open feed found for India}
+  - {name: MosChip, reason: robots.txt keeps bots out of its job list}
+  - {name: TYLsemi, reason: Rippling's bot protection refuses automated clients}
+  - {name: Google, reason: job pages carry no standard job data}
+  - {name: L&T Semiconductor, reason: no open feed found}
+  - {name: Tata Elxsi, reason: no open feed found}
   - {name: Siemens EDA, reason: no open feed found}
   - {name: Sasken, reason: no open feed found}
   # Workday puts bot protection in front of its career sites. The Workday connector works, but is

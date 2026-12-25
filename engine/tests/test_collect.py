@@ -8,7 +8,7 @@ import time
 import httpx
 import pytest
 
-from vlsi_jobs.classify import Classification
+from vlsi_jobs.classify import Classification, classify
 from vlsi_jobs.connectors.workday import india_filter
 from vlsi_jobs.http import Blocked, FetchError, PoliteClient, _platform
 from vlsi_jobs.models import Company, Posting
@@ -176,7 +176,7 @@ def test_greenhouse_double_escaped_html_and_repeat_adverts(store):
 def test_reclassify_applies_new_rules_without_fetching(store):
     site = Site({"/job/1": "DFT Engineer"})
     run(site, store)
-    store.reclassify(lambda t, d: Classification("classified", "sta"), lambda t, d: (1, 2))
+    store.reclassify(lambda t, d, mixed_employer: Classification("classified", "sta"), lambda t, d: (1, 2))
     [job] = store.search()
     assert (job.domain, job.experience_max) == ("sta", 2)
     assert len(site.detail_calls) == 1
@@ -363,3 +363,133 @@ def test_waits_grow_across_requests_while_a_platform_keeps_refusing():
     assert waits[0] >= 0.05
     assert waits[1] >= 0.1
     assert waits[2] >= 0.2
+
+
+def fetch(handler, *urls, **options):
+    async def go():
+        options.setdefault("interval", 0)
+        async with PoliteClient(retries=0, transport=httpx.MockTransport(handler), **options) as client:
+            return [await client.text(url) for url in urls]
+
+    return asyncio.run(go())
+
+
+def test_robots_txt_is_checked_again_after_a_redirect():
+    asked = []
+
+    def site(request):
+        asked.append(str(request.url))
+        if request.url.path == "/robots.txt":
+            private = request.url.host == "private.test"
+            return httpx.Response(200, text="User-agent: *\nDisallow: /" if private else "")
+        if request.url.path == "/moved":
+            return httpx.Response(302, headers={"location": "/here"})
+        if request.url.path == "/away":
+            return httpx.Response(302, headers={"location": "https://private.test/job"})
+        return httpx.Response(200, text="job")
+
+    assert fetch(site, "https://open.test/moved") == ["job"]
+    with pytest.raises(Blocked):
+        fetch(site, "https://open.test/away")
+    assert "https://private.test/job" not in asked
+
+
+def test_a_redirect_loop_ends():
+    def site(request):
+        found = request.url.path == "/robots.txt"
+        return httpx.Response(200) if found else httpx.Response(302, headers={"location": "/again"})
+
+    with pytest.raises(FetchError, match="redirects"):
+        fetch(site, "https://open.test/again")
+
+
+def test_a_crawl_delay_is_obeyed():
+    def site(request):
+        return httpx.Response(200, text="User-agent: *\nCrawl-delay: 0.2")
+
+    started = time.monotonic()
+    fetch(site, "https://slow.test/1", "https://slow.test/2", "https://slow.test/3")
+    assert time.monotonic() - started >= 0.4
+
+
+def test_lever_jobs_are_read(store):
+    job = {
+        "id": "a1",
+        "text": "Senior DFT Engineer ",
+        "hostedUrl": "https://jobs.lever.test/a1",
+        "createdAt": 1764547200000,
+        "country": "IN",
+        "categories": {"location": "Bangalore", "allLocations": ["Bangalore", "Hyderabad"]},
+        "description": "<div>Join us</div>",
+        "lists": [{"text": "Requirements", "content": "<li>5+ years of experience</li><li>Tessent</li>"}],
+        "additional": "<p>Equal opportunity</p>",
+    }
+
+    def site(request):
+        return (
+            httpx.Response(200, text="")
+            if request.url.path == "/robots.txt"
+            else httpx.Response(200, json=[job])
+        )
+
+    assert run(site, store, Company("omni", "Omni", "lever", {"board": "omni"})).added == 1
+    [row] = store.search()
+    assert (row.title, row.location, row.country) == ("Senior DFT Engineer", "Bangalore; Hyderabad", "IN")
+    assert (row.experience_min, str(row.posted_on)) == (5, "2025-12-01")
+    assert row.description == "Join us\nRequirements\n5+ years of experience\nTessent\nEqual opportunity"
+
+
+IT_FIRM = Company(
+    "firm",
+    "Firm",
+    "sitemap",
+    {
+        "sitemap": "https://firm.test/sitemap.xml",
+        "job_url": r"/job/(?P<slug>[^/]+)/\d+",
+        "city_in_url": False,
+    },
+    mixed=True,
+)
+
+
+def test_successfactors_pages_are_read_and_it_jobs_are_not_opened(store):
+    slugs = ["Senior-Designer-DFT/1", "Pune-DFT-ENGINEER/2", "Developer/3", "Physical-Design-Lead/4"]
+    opened = []
+
+    def site(request):
+        path = request.url.path
+        if path == "/robots.txt":
+            return httpx.Response(200, text="")
+        if path == "/sitemap.xml":
+            links = "".join(f"<url><loc>https://firm.test/job/{s}/</loc></url>" for s in slugs)
+            return httpx.Response(200, text=f"<urlset>{links}</urlset>")
+        opened.append(path)
+        city = "" if "/2" in path or "/4" in path else "<p>Hyderabad, Telangana</p>"
+        title = path.split("/")[2].replace("-", " ")
+        return httpx.Response(
+            200,
+            text=f"""<h1><span itemprop="title">{title} </span></h1><b>Posting Start Date: </b><i>12/18/26</i>
+            <span itemprop="description">About<br/>us</span>
+            <span itemprop="description"><span>Role</span>{city}<p>Tessent &amp; ATPG, 4-6 years of experience</p>
+            </span><p>Similar jobs</p>""",
+        )
+
+    report = run(site, store, IT_FIRM)
+    assert (report.listed, report.added) == (4, 3)
+    assert not any("Developer" in path for path in opened)
+    jobs = {row.title: row for row in store.search()}
+    dft = jobs["Senior Designer DFT"]
+    assert (dft.location, dft.country, str(dft.posted_on)) == ("Hyderabad, IN", "IN", "2026-12-18")
+    assert "Tessent & ATPG" in dft.description and "Similar jobs" not in dft.description
+    assert jobs["Pune DFT ENGINEER"].location == "Pune, IN"  # from the address
+    assert jobs["Physical Design Lead"].country is None  # the page does not say
+
+
+def test_reclassify_uses_the_mixed_employer_rule_and_removes_leftover_tags(store):
+    text = "<p>Track <b>test coverage</b> for a bank</p>"
+    for company in ("wipro", "arm"):
+        job = Posting(company, "1", "Test Engineer L3", "https://x.test/1", "Pune", "IN", None, text)
+        store.save(job, Classification("classified", "test_product"), (None, None))
+    store.reclassify(classify, lambda t, d: (None, None))
+    [kept] = store.search()
+    assert (kept.company_id, kept.description) == ("arm", "Track test coverage for a bank")

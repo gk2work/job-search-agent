@@ -74,14 +74,32 @@ def is_plausible_title(title: str, taxonomy: Taxonomy | None = None) -> bool:
     return bool(title_domains(title, taxonomy)) or not _hits(taxonomy.out_of_scope, title)
 
 
+def names_chip_work(title: str, taxonomy: Taxonomy | None = None) -> bool:
+    """Stricter, for employers whose jobs are mostly outside chip design."""
+    taxonomy = taxonomy or load_taxonomy()
+    if not is_plausible_title(title, taxonomy):
+        return False
+    return bool(title_domains(title, taxonomy)) or bool(_hits(taxonomy.chip_titles, title))
+
+
 def _text_points(domain: Domain, text: str) -> tuple[float, list[str]]:
     signature, evidence = _hits(domain.signature, text), _hits(domain.evidence, text)
     points = SIGNATURE_POINTS * len(signature) + EVIDENCE_POINTS * len(evidence)
     return min(points, MAX_TEXT_POINTS), signature + evidence
 
 
-def classify(title: str, description: str = "", taxonomy: Taxonomy | None = None) -> Classification:
+def classify(
+    title: str,
+    description: str = "",
+    taxonomy: Taxonomy | None = None,
+    *,
+    mixed_employer: bool = False,
+) -> Classification:
+    """`mixed_employer`: most of this company's jobs have nothing to do with chips."""
     taxonomy = taxonomy or load_taxonomy()
+
+    if mixed_employer and not _hits(taxonomy.chip_proof, f"{title}\n{description}"):
+        return Classification(NOT_VLSI, reasons=["nothing in the advert says it is chip work"])
 
     never = _hits(taxonomy.never, title)
     if never:

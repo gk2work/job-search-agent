@@ -68,7 +68,7 @@ def job_skills(description: str) -> tuple[str, ...]:
 
 
 @lru_cache
-def _tool_kinds() -> dict[str, str]:
+def tool_kinds() -> dict[str, str]:
     known = {s.name for s in load_skills()}
     return {
         tool: kind
@@ -85,7 +85,7 @@ def _weights() -> dict[str, float]:
 
 def skills_fit(wanted: Iterable[str], have: set[str]) -> tuple[float, list[str], list[str], list[str]]:
     """(share covered, skills held, similar tools held, skills missing)."""
-    kinds, weights = _tool_kinds(), _weights()
+    kinds, weights = tool_kinds(), _weights()
     # "VCS, Xcelium or Questa" is one need, not three.
     needs: dict[str, list[str]] = {}
     for skill in wanted:

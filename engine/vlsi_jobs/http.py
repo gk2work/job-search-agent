@@ -8,7 +8,7 @@ import ssl
 import time
 from collections import defaultdict
 from typing import Any, Self
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 import truststore
@@ -19,8 +19,9 @@ log = logging.getLogger(__name__)
 USER_AGENT = "vlsi-job-engine/0.1"
 MAX_COOL_DOWN = 120.0
 
-# Seconds between requests to one platform.
+# Seconds between requests to one platform, unless its robots.txt asks for longer.
 PACE = 0.5
+MAX_REDIRECTS = 5
 
 
 def _platform(url: str) -> str:
@@ -54,7 +55,6 @@ class PoliteClient:
     ):
         self._http = httpx.AsyncClient(
             timeout=25,
-            follow_redirects=True,
             transport=transport,
             # Use the computer's own certificate store, as browsers do. Some career sites need it.
             verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT),
@@ -66,6 +66,7 @@ class PoliteClient:
         self._resume_at: dict[str, float] = defaultdict(float)
         self._turn: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self._robots: dict[str, Protego] = {}
+        self._crawl_delay: dict[str, float] = defaultdict(float)  # asked for in robots.txt
         self._robots_lock: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
     async def __aenter__(self) -> Self:
@@ -85,8 +86,15 @@ class PoliteClient:
         return (await self._fetch(url, accept="*/*")).text
 
     async def _fetch(self, url: str, body: Any = None, accept: str | None = None) -> httpx.Response:
-        await self._check_robots(url)
-        response = await self._send(url, body, accept)
+        for _ in range(MAX_REDIRECTS + 1):
+            # Asked again after a redirect: the page it leads to has rules of its own.
+            await self._check_robots(url)
+            response = await self._send(url, body, accept)
+            if not response.is_redirect:
+                break
+            url, body = urljoin(url, response.headers["location"]), None
+        else:
+            raise FetchError(f"too many redirects, ending at {url}")
         if response.status_code in (404, 410):
             raise NotFound(url)
         if response.status_code in (401, 403, 406):
@@ -95,7 +103,9 @@ class PoliteClient:
             raise FetchError(f"{response.status_code} from {url}")
         return response
 
-    async def _send(self, url: str, body: Any = None, accept: str | None = None) -> httpx.Response:
+    async def _send(
+        self, url: str, body: Any = None, accept: str | None = None, follow: bool = False
+    ) -> httpx.Response:
         platform = _platform(url)
         headers = {"Accept": accept} if accept else None
         for attempt in range(self._retries + 1):
@@ -104,7 +114,9 @@ class PoliteClient:
                 raise Blocked(f"{platform} asks for proof of a human visitor")
             try:
                 response = await (
-                    self._http.get(url, headers=headers) if body is None else self._http.post(url, json=body)
+                    self._http.get(url, headers=headers, follow_redirects=follow)
+                    if body is None
+                    else self._http.post(url, json=body)
                 )
             except httpx.HTTPError as exc:
                 log.info("%s %s", type(exc).__name__, url)
@@ -144,7 +156,7 @@ class PoliteClient:
             # Checked again after sleeping, since another request may have been refused meanwhile.
             while (wait := self._resume_at[platform] - time.monotonic()) > 0:
                 await asyncio.sleep(wait)
-            pace = PACE if self._interval is None else self._interval
+            pace = max(PACE if self._interval is None else self._interval, self._crawl_delay[platform])
             self._resume_at[platform] = time.monotonic() + pace
 
     async def _check_robots(self, url: str) -> None:
@@ -152,8 +164,13 @@ class PoliteClient:
         origin = f"{parts.scheme}://{parts.netloc}"
         async with self._robots_lock[origin]:
             if origin not in self._robots:
-                response = await self._send(origin + "/robots.txt", accept="*/*")
+                response = await self._send(origin + "/robots.txt", accept="*/*", follow=True)
                 # RFC 9309: a missing or refused robots.txt places no limits.
-                self._robots[origin] = Protego.parse(response.text if response.status_code < 400 else "")
+                rules = Protego.parse(response.text if response.status_code < 400 else "")
+                self._robots[origin] = rules
+                platform = _platform(url)
+                self._crawl_delay[platform] = max(
+                    self._crawl_delay[platform], rules.crawl_delay(USER_AGENT) or 0.0
+                )
         if not self._robots[origin].can_fetch(url, USER_AGENT):
             raise Blocked(f"robots.txt disallows {url}")

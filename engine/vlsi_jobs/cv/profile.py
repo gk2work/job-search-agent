@@ -116,7 +116,7 @@ def _domain_terms() -> dict[str, list[tuple[Term, float]]]:
     }
 
 
-def _is_title(line: Line) -> bool:
+def is_title(line: Line) -> bool:
     if line.section not in (HEADER, SUMMARY, WORK, INTERNSHIP) or not _ROLE.search(line.text):
         return False
     # Titles sit on short lines, or share one with the employer and dates.
@@ -178,7 +178,7 @@ def _score(
 
     title_points: dict[str, tuple[float, int, str]] = {}
     for i, line in enumerate(lines):
-        if not _is_title(line):
+        if not is_title(line):
             continue
         current = line.section in (HEADER, SUMMARY) or latest.get(i, True)
         points = TITLE_POINTS if current else PAST_TITLE_POINTS
