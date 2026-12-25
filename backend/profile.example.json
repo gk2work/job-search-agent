@@ -1,0 +1,42 @@
+{
+  "name": "Your Name",
+  "firstName": "Your",
+  "lastName": "Name",
+  "email": "you@example.com",
+  "phone": "10-digit number",
+  "phoneE164": "+91 and the number",
+  "location": "City, State, India",
+  "city": "City",
+  "pincode": "000000",
+  "currentTitle": "Your Title",
+  "currentCompany": "Your Company",
+  "totalExpYears": "0",
+  "noticePeriod": "30 days",
+  "currentCTC": "0",
+  "expectedCTC": "0",
+  "linkedin": "https://www.linkedin.com/in/...",
+  "github": "https://github.com/...",
+  "cvPath": "../your_cv.pdf",
+  "skills": ["SystemVerilog", "UVM"],
+  "answers": {
+    "authorized": "",
+    "sponsorship": "",
+    "relocate": "",
+    "remote": "",
+    "workMode": "",
+    "gender": "",
+    "veteran": "",
+    "disability": "",
+    "degree": "",
+    "gpa": "",
+    "languages": "",
+    "availability": "",
+    "coverLetterWanted": true
+  },
+  "coverLetterFacts": [
+    "Current: Your Title at Your Company",
+    "Skills: ...",
+    "Education: ..."
+  ],
+  "coverLetterTemplate": "I am writing to apply for the {title} position at {company}. ..."
+}

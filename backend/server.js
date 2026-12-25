@@ -35,45 +35,14 @@ const SS_DIR       = path.join(ROOT, "screenshots");
 [SESSIONS_DIR, SS_DIR].forEach(d => !fs.existsSync(d) && fs.mkdirSync(d, { recursive: true }));
 
 // ── Candidate CV ───────────────────────────────────────────────────────────
-const CV = {
-  name:           "Your Name",
-  firstName:      "Your",
-  lastName:       "Name",
-  email:          "you@example.com",
-  phone:          "9000000000",
-  phoneE164:      "9000000000",
-  location:       "Bangalore, Karnataka, India",
-  city:           "Bangalore",
-  pincode:        "000000",
-  currentTitle:   "Verification Engineer",
-  currentCompany: "Your Company",
-  totalExpYears:  "0",
-  noticePeriod:   "30 days",
-  currentCTC:     "0",       // LPA
-  expectedCTC:    "0",      // LPA
-  linkedin:       "https://www.linkedin.com/in/your-profile",
-  github:         "https://github.com/gk2work",
-  cvPath:         path.join(ROOT, "../your_cv.pdf"),
-  skills: ["SystemVerilog","UVM","Formal Verification","SVA","Verilog","VHDL",
-           "Python","TCL","Cadence Xcelium","Cadence Jasper","vManager",
-           "GenAI","LLM","Agentic-AI","RAG","MCP","Linux","Git","Jira"],
-  answers: {
-    // Common pre-screening answers
-    authorized:        "Yes",
-    sponsorship:       "No",
-    relocate:          "Yes",
-    remote:            "Yes",
-    workMode:          "Hybrid",
-    gender:            "",
-    veteran:           "No",
-    disability:        "No",
-    degree:            "Bachelor's Degree",
-    gpa:               "",
-    languages:         "English, Hindi",
-    availability:      "Immediately",
-    coverLetterWanted: true,
-  },
-};
+// Personal details live in profile.local.json, which git ignores.
+const PROFILE_FILE = path.join(ROOT, "profile.local.json");
+if (!fs.existsSync(PROFILE_FILE)) {
+  console.error("Missing backend/profile.local.json. Copy profile.example.json to that name and fill it in.");
+  process.exit(1);
+}
+const CV = JSON.parse(fs.readFileSync(PROFILE_FILE, "utf8"));
+CV.cvPath = path.resolve(ROOT, CV.cvPath);
 
 // ── SQLite (queue persistence + profile) ──────────────────────────────────
 const db = new Database(path.join(ROOT, "verijob.db"));
@@ -224,11 +193,8 @@ async function genCoverLetter(job, apiKey) {
 Job: ${job.title} at ${job.company}
 Platform: ${job.source || "Unknown"}
 
-Candidate — Your Name:
-• Current: Verification Engineer at Your Company 
-• Skills: SystemVerilog UVM, Formal Verification (SVA/Jasper), Cadence Xcelium/Jasper/vManager, Python, TCL
-• Also: GenAI, RAG, Agentic-AI, MCP
-• Education: Your Degree (Your University), B.Tech ECE
+Candidate — ${CV.name}:
+${CV.coverLetterFacts.map(f => "• " + f).join("\n")}
 
 Be specific to the role. First person. No salutation/sign-off. Just 3 tight paragraphs.`,
       }],
@@ -238,11 +204,9 @@ Be specific to the role. First person. No salutation/sign-off. Just 3 tight para
 }
 
 function fallbackCL(job) {
-  return `I am writing to express my strong interest in the ${job.title} position at ${job.company}. With hands-on experience in SystemVerilog UVM, Formal Verification using SVA and Jasper, and IP-level functional verification at Your Company, I can contribute immediately.
-
-My background includes ASIC/IP verification of FIFO, FSM, and AHB protocol modules, coverage closure, regression automation, and formal property verification. I also bring GenAI and Agentic-AI experience from my internship, which complements modern verification automation workflows.
-
-I would welcome the opportunity to discuss how my skills align with ${job.company}'s verification requirements and contribute to your team's success.`;
+  return CV.coverLetterTemplate
+    .replaceAll("{title}", () => job.title)
+    .replaceAll("{company}", () => job.company);
 }
 
 // ── Dynamic form scanner (#2) ─────────────────────────────────────────────

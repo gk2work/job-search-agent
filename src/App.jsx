@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
 const PROFILE = {
-  name: "Your Name",
   title: "Verification Engineer",
   location: "Bangalore, India",
   skills: ["SystemVerilog","UVM","Formal Verification","SVA","Verilog","VHDL","Python","TCL","Cadence Xcelium","Cadence Jasper","Cadence vManager","GenAI","LLM","RAG","MCP","Agentic-AI","Linux","Git","Jira","Bitbucket"],

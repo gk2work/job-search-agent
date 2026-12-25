@@ -11,6 +11,7 @@ backend/screenshots/
 backend/verijob.db
 backend/applications.json
 backend/tmp_cv_*.pdf
+backend/profile.local.json
 
 # Frontend build output
 app/dist/

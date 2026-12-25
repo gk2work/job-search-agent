@@ -5,7 +5,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 const API = (import.meta.env.VITE_API_URL || "http://localhost:3001").replace(/\/$/, "");
 
 const PROFILE = {
-  name: "Your Name",
   title: "Verification Engineer",
   location: "Bangalore, India",
   skills: ["SystemVerilog","UVM","Formal Verification","SVA","Verilog","VHDL","Python","TCL","Cadence Xcelium","Cadence Jasper","Cadence vManager","GenAI","LLM","RAG","MCP","Agentic-AI","Linux","Git","Jira","Bitbucket"],
@@ -1240,15 +1239,15 @@ export default function App() {
           <div style={{ background:"#090d1a", border:"1px solid #111827", borderRadius:8, padding:"12px 14px", marginBottom:10 }}>
             <div style={{ fontSize:9, fontWeight:700, color:"#3a4660", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:10 }}>CANDIDATE PROFILE (overrides defaults when applying)</div>
             {[
-              { label:"Full Name",         key:"name",          ph:"Your Name" },
-              { label:"First Name",        key:"firstName",     ph:"Your" },
-              { label:"Last Name",         key:"lastName",      ph:"Name" },
+              { label:"Full Name",         key:"name",          ph:"Your full name" },
+              { label:"First Name",        key:"firstName",     ph:"First name" },
+              { label:"Last Name",         key:"lastName",      ph:"Last name" },
               { label:"Email",             key:"email",         ph:"you@example.com" },
-              { label:"Phone",             key:"phone",         ph:"9000000000" },
-              { label:"City",              key:"city",          ph:"Bangalore" },
-              { label:"Total Exp (yrs)",   key:"totalExpYears", ph:"0" },
-              { label:"Current CTC (LPA)", key:"currentCTC",   ph:"0" },
-              { label:"Expected CTC (LPA)",key:"expectedCTC",  ph:"0" },
+              { label:"Phone",             key:"phone",         ph:"10-digit number" },
+              { label:"City",              key:"city",          ph:"City" },
+              { label:"Total Exp (yrs)",   key:"totalExpYears", ph:"e.g. 3" },
+              { label:"Current CTC (LPA)", key:"currentCTC",   ph:"e.g. 8" },
+              { label:"Expected CTC (LPA)",key:"expectedCTC",  ph:"e.g. 12" },
               { label:"Notice Period",     key:"noticePeriod",  ph:"30 days" },
               { label:"LinkedIn URL",      key:"linkedin",      ph:"https://linkedin.com/in/..." },
               { label:"GitHub/Portfolio",  key:"github",        ph:"https://github.com/..." },
