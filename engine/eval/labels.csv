@@ -1,0 +1,321 @@
+url,company_id,title,split,label,also_ok,labelled_by
+https://job-boards.greenhouse.io/tenstorrent/jobs/5210079007,tenstorrent,Physical Design CPU Methodology Engineer,dev,physical_design,cad_eda,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2505956,onsemi,Senior Design Verification Engineer,dev,design_verification,ams_verification,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6145225004,sambanova,Principal Power Management Verification Engineer,dev,design_verification,power_integrity,claude
+https://boards.greenhouse.io/lightmatter/jobs/5099034008?gh_jid=5099034008,lightmatter,Sr. Staff Physical Design Timing Engineer (STA),dev,sta,physical_design,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5227720007,tenstorrent,"Test Engineer, System-Level Test (SLT)",dev,test_product,post_silicon,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4762860005,astera_labs,Senior Package SIPI Engineer,dev,not_vlsi,power_integrity,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507076,onsemi,Senior RISC-V Digital IP Design Engineer,dev,rtl_design,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506735,onsemi,"Senior Digital Design Engineer, CMOS Image Sensor",dev,rtl_design,,claude
+https://jobs.ashbyhq.com/Etched/db1dff24-2523-4728-91cc-ca885976ff7b,etched,"Internal Acceleration, Engineer (Special Projects)",dev,not_vlsi,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2505894,onsemi,Digital Design Engineer,dev,rtl_design,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4764694005,astera_labs,ASIC Design Chip Lead,dev,rtl_design,architecture,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2505440,onsemi,Staff Analog Design Engineer,dev,analog_design,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8165210003,samsung_semi,"Senior Staff Manager, Layout Design",dev,analog_layout,library_memory,claude
+https://boards.greenhouse.io/lightmatter/jobs/5481668008?gh_jid=5481668008,lightmatter,"Physical Design, Intern (Summer 2027)",dev,physical_design,,claude
+https://jobs.ashbyhq.com/cerebras/cb57dac6-84cc-4860-9732-39c60514a2ab,cerebras,ML Research Scientist - Inference ML,dev,not_vlsi,,claude
+https://jobs.ashbyhq.com/credo/23a66630-dead-4eaf-851b-671c394054ab,credo,Senior Design Engineer,dev,rtl_design,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5290390007,tenstorrent,Sr. Staff High-Speed Communication Architect – AI Systems,dev,not_vlsi,architecture,claude
+https://jobs.ashbyhq.com/credo/646d98e9-0ded-4bb7-a584-dfa8d3bdc17b,credo,Assistant Controller,dev,not_vlsi,,claude
+https://jobs.ashbyhq.com/cerebras/9843180d-ba0a-44d7-8cc1-7ae94d686f56,cerebras,Operations Tech Lead,dev,not_vlsi,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6146129004,sambanova,Principal DFT Engineer,dev,dft,,claude
+https://jobs.ashbyhq.com/Etched/07b00790-2817-4863-a330-b0caf2322460,etched,Formal Verification - DV,dev,formal_verification,,claude
+https://jobs.ashbyhq.com/Etched/35838e18-0e32-4a8c-8df3-1cbb8ae2f89c,etched,Storyteller,dev,not_vlsi,,claude
+https://jobs.ashbyhq.com/Etched/bab9e9c5-d0b0-4bac-b784-20a177a6fc3a,etched,"Emulation Engineer, Hardware Prototyping (HAPS)",dev,emulation,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8232904003,samsung_semi,"Staff Engineer, ASIC Design Verification",dev,design_verification,,claude
+https://jobs.ashbyhq.com/cerebras/2b22599f-b1ee-46ef-8684-1475bc49bac0,cerebras,Staff AWS Platform Engineer,dev,not_vlsi,,claude
+https://jobs.ashbyhq.com/cerebras/d0baac54-76cb-4e8d-93bd-24e121113870,cerebras,Physical Design Engineer,dev,physical_design,,claude
+https://boards.greenhouse.io/lightmatter/jobs/5324053008?gh_jid=5324053008,lightmatter,Principal Analog/Mixed Signal Architect,dev,analog_design,architecture,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5289204007,tenstorrent,Technical Product Execution Manager,dev,not_vlsi,,claude
+https://jobs.ashbyhq.com/credo/80eac58b-8bf7-469d-b0ba-fb81d42d09de,credo,Product Configuration Engineer,dev,not_vlsi,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6145573004,sambanova,Senior Hardware Design Engineer,dev,rtl_design,,claude
+https://jobs.ashbyhq.com/cerebras/084b4552-7d3a-491b-87ff-92e195aa2ef2,cerebras,Release Qualification Team Lead,dev,not_vlsi,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6266965004,sambanova,Japan Engineering Lead,dev,not_vlsi,,claude
+https://boards.greenhouse.io/lightmatter/jobs/5382130008?gh_jid=5382130008,lightmatter,Power Integrity Engineer,dev,power_integrity,not_vlsi,claude
+https://boards.greenhouse.io/lightmatter/jobs/5374689008?gh_jid=5374689008,lightmatter,Staff Photonics Design and Layout Engineer,dev,not_vlsi,analog_layout,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506398,onsemi,Senior Digital IC Design Engineer,dev,rtl_design,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8045347003,samsung_semi,"Staff Engineer, SRAM Circuit Design",dev,library_memory,analog_design,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8039638003,samsung_semi,"Senior Engineer, Design Verification",dev,design_verification,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6270727004,sambanova,Runtime Engineer Intern,dev,not_vlsi,,claude
+https://boards.greenhouse.io/lightmatter/jobs/5473118008?gh_jid=5473118008,lightmatter,People Operations Analyst,dev,not_vlsi,,claude
+https://jobs.ashbyhq.com/credo/828944a8-3f55-44d9-aeef-71bd26286833,credo,Graphic Designer,dev,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4762911005,astera_labs,"Foundry Engineer, Silicon Technology",dev,test_product,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4749774005,astera_labs,Staff/ Principal Physical Design STA Engineer,dev,sta,physical_design,claude
+https://jobs.ashbyhq.com/Etched/5107e1a7-043d-4fa9-820e-84cfa9223a0b,etched,Substrate IC Package Layout Design Engineer,dev,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4764331005,astera_labs,Senior Design Verification Engineer,dev,design_verification,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4715728005,astera_labs,Senior Oracle Fusion Financials Architect,dev,not_vlsi,,claude
+https://jobs.ashbyhq.com/Etched/7d400861-c124-475f-8cef-73b9fd5199cf,etched,Lab Operations Intern,dev,not_vlsi,post_silicon,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8233067003,samsung_semi,"Staff Engineer, SSD Test Engineer",dev,not_vlsi,test_product,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506210,onsemi,Intern in Digital RTL design and automation,dev,rtl_design,,claude
+https://jobs.ashbyhq.com/cerebras/97c53713-0e4e-4cb8-b638-5add6bb1a987,cerebras,"Senior Systems Administrator, Business Systems",dev,not_vlsi,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6110254004,sambanova,ASIC Network Architect,dev,architecture,rtl_design,claude
+https://jobs.ashbyhq.com/Etched/bb2d320e-50d1-4182-a0c8-975ad2015e1c,etched,Data Center Engineer,dev,not_vlsi,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8216717003,samsung_semi,"Intern, LLM Inference Acceleration Architecture (MoE & Attention–FFN Disaggregation)",dev,not_vlsi,architecture,claude
+https://jobs.ashbyhq.com/cerebras/8b729a93-04bd-49da-8e87-5eb4ff3c8a26,cerebras,Principal Network Security Architect,dev,not_vlsi,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/7887916003,samsung_semi,"Senior RTL Engineer, IO Die and Interconnect IP",dev,rtl_design,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5064099007,tenstorrent,"Emulation Engineer, Automotive Robotics",dev,emulation,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4736479005,astera_labs,Principal Post-Silicon Validation Engineer,dev,post_silicon,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5240032007,tenstorrent,"Performance Architect, CPU Cluster",dev,architecture,,claude
+https://boards.greenhouse.io/lightmatter/jobs/4418732008?gh_jid=4418732008,lightmatter,"Analog IC Design Engineer, High-Speed",dev,analog_design,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6298558004,sambanova,Senior Principal Power IP Design/Validation Engineer,dev,analog_design,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5064078007,tenstorrent,"DFT Engineer, Automotive Robotics",dev,dft,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506031,onsemi,Architect,dev2,architecture,analog_design rtl_design,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6146299004,sambanova,Principal Post-Silicon Validation Engineer,dev2,post_silicon,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6271345004,sambanova,DFT Engineer Intern,dev2,dft,,claude
+https://boards.greenhouse.io/lightmatter/jobs/5295125008?gh_jid=5295125008,lightmatter,Analog/Mixed Signal Architect,dev2,analog_design,architecture,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/4780846007,tenstorrent,Physical Design Engineer - STA,dev2,sta,physical_design,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4728420005,astera_labs,Tech Lead– Verification Methodology/CAD,dev2,cad_eda,design_verification,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8206036003,samsung_semi,"Intern, HBM Memory Architecture",dev2,architecture,library_memory,claude
+https://jobs.ashbyhq.com/cerebras/3a943706-87b4-4a0f-b1ac-70d1ff3d00e2,cerebras,AI Datacenter Infra engineer,dev2,not_vlsi,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2504941,onsemi,"Director, Analog Design",dev2,analog_design,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506699,onsemi,Machine Shop Supervisor,dev2,not_vlsi,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5182681007,tenstorrent,Server CPU PCIE System Architect,dev2,architecture,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5290385007,tenstorrent,Principal Power Systems Architect- AI Accelerator Systems,dev2,not_vlsi,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6232108004,sambanova,Senior Principal Model Bring-up Engineer,dev2,not_vlsi,,claude
+https://jobs.ashbyhq.com/Etched/38d0fd18-2ac1-4825-8182-5d235b266ea3,etched,"Infrastructure Engineer, Factory Acceleration",dev2,not_vlsi,test_product,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4696478005,astera_labs,Senior Principal Technologist – Memory,dev2,architecture,not_vlsi,claude
+https://boards.greenhouse.io/lightmatter/jobs/5473749008?gh_jid=5473749008,lightmatter,Analog Engineering Intern - Summer 2027,dev2,analog_design,analog_layout,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507038,onsemi,Sr. MTS (Director),dev2,not_vlsi,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/4556198007,tenstorrent,"Senior DFT Engineer, Architecture",dev2,dft,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4664853005,astera_labs,Distinguished Formal Verification,dev2,formal_verification,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6236595004,sambanova,"Design Verification Engineer, New Grad",dev2,design_verification,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4674439005,astera_labs,Hardware Lab Engineer,dev2,post_silicon,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5198608007,tenstorrent,"Physical Design Methodology Engineer, AI HW IP",dev2,physical_design,cad_eda,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25010877,texas_instruments,Analog IC Design Engineer | Audio AAA,dev2,analog_design,,claude
+https://boards.greenhouse.io/lightmatter/jobs/5324070008?gh_jid=5324070008,lightmatter,Digital Architect,dev2,architecture,rtl_design,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4761268005,astera_labs,Principal Formal Verification Engineer- TLV \ Haifa,dev2,formal_verification,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8197312003,samsung_semi,"Intern, Serdes Analog Design Engineer",dev2,analog_design,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25016644,texas_instruments,SRAM Bitcell Engineer,dev2,library_memory,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6011958004,sambanova,Senior Director of Engineering - Inference Serving,dev2,not_vlsi,,claude
+https://jobs.ashbyhq.com/cerebras/d4eed58d-bd1c-496e-a3b3-d0e34e65af83,cerebras,Staff Business Systems Analyst,dev2,not_vlsi,,claude
+https://boards.greenhouse.io/lightmatter/jobs/5324152008?gh_jid=5324152008,lightmatter,Digital Architect,dev2,architecture,rtl_design,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25009962,texas_instruments,AMS Verification Engineer,dev2,ams_verification,,claude
+https://jobs.ashbyhq.com/Etched/33adf31c-e0ad-4080-bb83-1b3859f95d35,etched,Design Verification Engineer - SoC,dev2,design_verification,,claude
+https://jobs.ashbyhq.com/Etched/45639738-0414-43e2-a5e7-b4acc928d62d,etched,SI/PI Intern,dev2,not_vlsi,power_integrity,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25013866,texas_instruments,2027校招-系统工程师 Systems Engineer,dev2,not_vlsi,,claude
+https://jobs.ashbyhq.com/cerebras/ad571479-117a-474d-a980-b825922ae791,cerebras,Senior Security Operations Analyst,dev2,not_vlsi,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5307365007,tenstorrent,Physical Design Engineer - STA,dev2,sta,physical_design,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506894,onsemi,Senior Principal Engineer,dev2,not_vlsi,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507307,onsemi,NPI Assembly Engineer,dev2,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25010591,texas_instruments,Mask Technology Scribe Engineer,dev2,not_vlsi,,claude
+https://jobs.ashbyhq.com/Etched/b3df12eb-21b0-4111-8c2b-983747fed89e,etched,"Systems Engineer, Datacenter Networking",dev2,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4746472005,astera_labs,Principal Physical Design Engineer,dev2,physical_design,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6145209004,sambanova,Senior Principal Engineer - SambaRack,dev2,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25018766,texas_instruments,Lead AVV Engineer,dev2,post_silicon,design_verification,claude
+https://jobs.ashbyhq.com/cerebras/146bea1f-9442-4c9b-8ec1-cb3c8abc84ba,cerebras,Power Manufacturing Test Development Engineer,dev2,not_vlsi,test_product,claude
+https://boards.greenhouse.io/lightmatter/jobs/5408441008?gh_jid=5408441008,lightmatter,Electro-Optic Link Hardware Engineer,dev2,not_vlsi,post_silicon,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25020985,texas_instruments,"Layout Designer-Knoxville,TN",dev2,analog_layout,,claude
+https://jobs.ashbyhq.com/credo/71a37342-5934-4295-8ee7-aa665055fa63,credo,Senior Infrastructure Engineer,dev2,not_vlsi,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507311,onsemi,Senior I/O Design Engineer,dev2,analog_design,library_memory,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6236619004,sambanova,"Post-Silicon Validation Engineer, New Grad",dev2,post_silicon,,claude
+https://jobs.ashbyhq.com/Etched/ba35dfd4-168a-46c9-884a-f02570ad8a99,etched,Power Integrity Engineer,dev2,power_integrity,not_vlsi,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5242188007,tenstorrent,"Sr. Manager, Legal Operations",dev2,not_vlsi,,claude
+https://boards.greenhouse.io/lightmatter/jobs/5408439008?gh_jid=5408439008,lightmatter,Electro-Optic Link Hardware Engineer,dev2,not_vlsi,post_silicon,claude
+https://jobs.ashbyhq.com/Etched/2021199f-221e-4a8c-aa66-210496cb38da,etched,General Application,dev2,not_vlsi,,claude
+https://jobs.ashbyhq.com/cerebras/6c6a842b-0061-4424-ad90-12a926acb30f,cerebras,CoDesign & NextGen Performance Engineer,dev2,not_vlsi,architecture,claude
+https://boards.greenhouse.io/lightmatter/jobs/5506046008?gh_jid=5506046008,lightmatter,Staff Photonics Test Engineer,dev2,not_vlsi,test_product,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4738463005,astera_labs,"Tech Lead, Digital Design Engineer",dev2,rtl_design,,claude
+https://jobs.ashbyhq.com/Etched/9e4508a1-ac7d-4372-929e-d629846005c9,etched,Physical Security Lead,dev2,not_vlsi,,claude
+https://jobs.ashbyhq.com/cerebras/b1026ed1-1134-48cc-a8ad-780241ca7651,cerebras,Sr. Network Development Engineer,dev2,not_vlsi,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/7894223003,samsung_semi,Staff Emulation Engineer,dev2,emulation,,claude
+https://jobs.ashbyhq.com/cerebras/fd32728a-5801-42fd-aeb5-c5e4dfbd9403,cerebras,Senior Staff Design Verification Engineer,dev2,design_verification,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506828,onsemi,Product Engineer,test,test_product,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5091260007,tenstorrent,Signal Integrity Engineer,test,not_vlsi,power_integrity,claude
+https://careers.qualcomm.com/careers/job/446722167466-design-implementation-synthesis-engineer-senior-bangalore-india?domain=qualcomm.com,qualcomm,"Design Implementation Synthesis Engineer, Senior",test,physical_design,rtl_design sta,claude
+https://jobs.nvidia.com/careers/job/893395879760-pcie-ip-verification-engineer-india-bengaluru?domain=nvidia.com,nvidia,PCIe IP Verification Engineer,test,design_verification,,claude
+https://careers.qualcomm.com/careers/job/446720381547-sr-lead-engineer-dft-bangalore-india?domain=qualcomm.com,qualcomm,Sr Lead Engineer - DFT,test,dft,,claude
+https://careers.qualcomm.com/careers/job/446722633752-isp-hardware-architecture-engineer-bangalore-india?domain=qualcomm.com,qualcomm,ISP Hardware Architecture Engineer,test,architecture,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5239971007,tenstorrent,Formal Verification Engineer,test,formal_verification,,claude
+https://careers.synopsys.com/job/noida/systemc-tlm-virtual-prototyping-engineer/44408/103858039536,synopsys,SystemC/TLM Virtual Prototyping Engineer,test,architecture,emulation cad_eda,claude
+https://careers.synopsys.com/job/hyderabad/program-management-technical-principal/44408/98184568352,synopsys,"Program Management (Technical), Principal",test,not_vlsi,,claude
+https://careers.micron.com/careers/job/41830240-principal-engineer-hig-hbm-layout-hyderabad-telangana-india?domain=micron.com,micron,Principal Engineer- HIG HBM Layout,test,analog_layout,library_memory,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25018679,texas_instruments,Analog Design Verification Engineer | BCP,test,ams_verification,design_verification,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25020788,texas_instruments,Senior Digital Design Engineer,test,rtl_design,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5298792007,tenstorrent,"Sr. Engineer, Memory Enablement",test,post_silicon,,claude
+https://careers.micron.com/careers/job/44826841-sr-engineer-ams-verification-hyderabad-telangana-india?domain=micron.com,micron,"SR, Engineer - AMS Verification",test,ams_verification,,claude
+https://careers.arm.com/job/bengaluru/senior-verification-engineer/33099/102930500048,arm,Senior Verification Engineer,test,design_verification,,claude
+https://careers.qualcomm.com/careers/job/446721337509-cpu-sram-design-engineer-bangalore-india?domain=qualcomm.com,qualcomm,CPU SRAM Design Engineer,test,library_memory,analog_design,claude
+https://boards.greenhouse.io/lightmatter/jobs/5303113008?gh_jid=5303113008,lightmatter,Photonics Hardware Validation Engineer,test,not_vlsi,post_silicon,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5273421007,tenstorrent,"Staff Engineer, RTL Design, AI Hardware",test,rtl_design,,claude
+https://careers.micron.com/careers/job/44638948-director-technology-engineering-innovation-te-i-%E2%80%93-india-hyderabad-telangana-india?domain=micron.com,micron,"Director, Technology Engineering & Innovation (TE&I) – India",test,not_vlsi,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506304,onsemi,Principal Engineer- Design,test,post_silicon,not_vlsi,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507162,onsemi,Senior Characterization Engineer,test,test_product,post_silicon not_vlsi,claude
+https://jobs.nvidia.com/careers/job/893393996711-verification-engineer-performance-india-bengaluru?domain=nvidia.com,nvidia,"Verification Engineer, Performance",test,design_verification,architecture post_silicon,claude
+https://careers.synopsys.com/job/bengaluru/r-and-d-engineering-fpga-synthesis-architect/44408/104504987824,synopsys,R&D Engineering (FPGA Synthesis Architect_,test,cad_eda,fpga,claude
+https://jobs.ashbyhq.com/cerebras/594d7525-be2b-4407-8649-6e4a8cd302e8,cerebras,Applied AI/ML Scientist,test,not_vlsi,,claude
+https://jobs.nvidia.com/careers/job/893397676109-technical-support-engineer-%E2%80%93-slurm-remote-india?domain=nvidia.com,nvidia,Technical Support Engineer – Slurm,test,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4703985005,astera_labs,Soc Design Verification Director,test,design_verification,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5105201007,tenstorrent,"Infrastructure Automation Engineer, Metal",test,not_vlsi,,claude
+https://careers.synopsys.com/job/bengaluru/senior-r-and-d-engineer-synthesis-and-methodology/44408/104633176592,synopsys,"Senior R&D Engineer, Synthesis and Methodology",test,cad_eda,physical_design sta,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507092,onsemi,Experienced Analog IC Designer,test,analog_design,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2028535EXTERNALENGLOBAL/Account-Executive-Portfolio-Service-Provider,cisco,"Account Executive - Portfolio, Service Provider",test,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25008869,texas_instruments,System Engineer | MSP,test,not_vlsi,,claude
+https://careers.qualcomm.com/careers/job/446721626502-cpu-design-sr-staff-verification-engineer-bangalore-india?domain=qualcomm.com,qualcomm,CPU Design Sr Staff Verification Engineer,test,design_verification,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2033264EXTERNALENGLOBAL/2033264-Customer-Experience-Manager-SLED,cisco,2033264 Customer Experience Manager - SLED,test,not_vlsi,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6242424004,sambanova,Senior Director of Runtime and Systems,test,not_vlsi,,claude
+https://careers.qualcomm.com/careers/job/446719953174-lead-engineer-%E2%80%93-riscv-subsystem-rtl-design-bangalore-india?domain=qualcomm.com,qualcomm,Lead Engineer – RISCV Subsystem RTL Design,test,rtl_design,,claude
+https://jobs.infineon.com/careers/job/563808969067810-staff--engineer--ams-verification-bangalore?domain=infineon.com,infineon,Staff Engineer- AMS Verification,test,ams_verification,,claude
+https://careers.qualcomm.com/careers/job/446715560343-engineer-staff-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,Engineer staff,test,not_vlsi,,claude
+https://careers.qualcomm.com/careers/job/446721139156-sta-staff-engineer-noida-uttar-pradesh-india?domain=qualcomm.com,qualcomm,STA Staff Engineer,test,sta,,claude
+https://careers.micron.com/careers/job/45720693-principal-engineer-asic-design-hyderabad-telangana-india?domain=micron.com,micron,"PRINCIPAL ENGINEER, ASIC DESIGN",test,rtl_design,,claude
+https://careers.qualcomm.com/careers/job/446721035544-cpu-core-validation-engineer-staff-senior-staff-cpu-pipeline-and-uarch-experts-bangalore-india?domain=qualcomm.com,qualcomm,CPU Core Validation Engineer (Staff/Senior Staff) - CPU Pipeline and uarch experts,test,post_silicon,design_verification,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506137,onsemi,"Member of Technical Staff, Analog Design Engineer",test,analog_design,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25015924,texas_instruments,Analog Design Engineering Intern - ATD,test,analog_design,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4730620005,astera_labs,Principal Emulation Engineer,test,emulation,,claude
+https://careers.micron.com/careers/job/46082161-staff-engineer-ipdev-layout-hyderabad-telangana-india?domain=micron.com,micron,"Staff Engineer, IPdev Layout",test,analog_layout,,claude
+https://careers.arm.com/job/bengaluru/engineer-pdn/33099/100083846784,arm,Engineer-PDN,test,power_integrity,cad_eda,claude
+https://jobs.renesas.com/job/principal-dft-engineer-in-bengaluru-ka-india-jid-7404,renesas,Principal DFT Engineer,test,dft,,claude
+https://careers.qualcomm.com/careers/job/446722633775-isp-algorithm-development-engineer-bangalore-india?domain=qualcomm.com,qualcomm,ISP Algorithm Development Engineer,test,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25011536,texas_instruments,System Engineer,test,not_vlsi,,claude
+https://careers.micron.com/careers/job/45768997-sr-electrical-project-engineer-gujarat-india?domain=micron.com,micron,Sr. Electrical Project Engineer,test,not_vlsi,,claude
+https://careers.synopsys.com/job/bengaluru/sr-staff-engineer-subsystem-interoperability-and-ai-driven-verification/44408/103509977664,synopsys,Sr Staff Engineer - Subsystem Interoperability & AI-Driven Verification,test,design_verification,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2028458EXTERNALENGLOBAL/Principal-Engineer-AI-Security-Hybrid,cisco,"Principal Engineer, AI Security Hybrid",test,not_vlsi,,claude
+https://careers.micron.com/careers/job/44332540-staff-lead-engineer-nvme-essd-validation-bengaluru-karnataka-india?domain=micron.com,micron,"Staff Lead Engineer , NVMe ESSD Validation",test,not_vlsi,test_product,claude
+https://jobs.renesas.com/job/sr-engineer-compliance-in-bengaluru-ka-india-jid-6662,renesas,"Sr. Engineer, Compliance",test,not_vlsi,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506719,onsemi,Analog Staff Design Engineer,test,analog_design,,claude
+https://careers.micron.com/careers/job/43472038-principal-engineer-analog-design-bengaluru-karnataka-india?domain=micron.com,micron,Principal Engineer - Analog Design,test,analog_design,library_memory,claude
+https://jobs.infineon.com/careers/job/563808971928199-sen-data-analyst-bangalore-btp?domain=infineon.com,infineon,Senior Data Analyst (Contract),test,not_vlsi,,claude
+https://careers.micron.com/careers/job/45887622-staff-engineer-asic-physical-design-hyderabad-telangana-india?domain=micron.com,micron,"Staff Engineer, ASIC Physical Design",test,physical_design,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2033119EXTERNALENGLOBAL/Distribution-Partner-Account-Executive,cisco,Distribution Partner Account Executive -,test,not_vlsi,,claude
+https://jobs.nvidia.com/careers/job/893399406721-senior-system-integration-and-feature-validation-engineer-india-bengaluru?domain=nvidia.com,nvidia,Senior System Integration and Feature Validation Engineer,test,post_silicon,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2028205EXTERNALENGLOBAL/ASIC-Development-Technical-Leader,cisco,ASIC Development Technical Leader,test,dft,,claude
+https://jobs.nvidia.com/careers/job/893382396167-senior-sram-circuit-design-engineer-india-bengaluru?domain=nvidia.com,nvidia,Senior SRAM Circuit Design Engineer,test,library_memory,analog_design,claude
+https://jobs.ashbyhq.com/cerebras/c9180f57-34a3-4860-841f-2f197ceda883,cerebras,Staff TPM - Datacenter Delivery (E2E),test,not_vlsi,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2028820EXTERNALENGLOBAL/ASIC-Design-Verification-Engineer-Verilog-UVM-Testbench-Emulation-Exp-7-years,cisco,"ASIC Design Verification Engineer || Verilog, UVM, Testbench | Emulation || Exp 7+ years",test,design_verification,emulation,claude
+https://careers.synopsys.com/job/bengaluru/staff-mixed-signal-design-engineer-memory-interface-phy/44408/103988908992,synopsys,"Staff Mixed-Signal Design Engineer, Memory Interface PHY",test,analog_design,,claude
+https://careers.micron.com/careers/job/45769247-engineer-material-preservation-gujarat-india?domain=micron.com,micron,"Engineer, Material Preservation",test,not_vlsi,,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8205837003,samsung_semi,"Director, Data Center Market Intelligence",test,not_vlsi,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2012249EXTERNALENGLOBAL/PHY-Post-Silicon-Validation-Engineer,cisco,PHY Post Silicon Validation Engineer,test,post_silicon,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4696244005,astera_labs,Senior Principal Photonics Test Engineer,test,not_vlsi,test_product,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2018614EXTERNALENGLOBAL/Analog-Mixed-Signal-IC-Component-Engineer,cisco,Analog/Mixed Signal IC Component Engineer,test,not_vlsi,,claude
+https://sambanova.ai/sambanova-available-positions/?gh_jid=6257336004,sambanova,Senior System Administrator,test,not_vlsi,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2032466EXTERNALENGLOBAL/ASIC-Engineering-Technical-Leader,cisco,ASIC Engineering Technical Leader,test,test_product,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25009915,texas_instruments,Test Engineer - HVDC,test,test_product,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507249,onsemi,Product Engineer,test,test_product,,claude
+https://jobs.renesas.com/job/senior-engineer-analog-layout-in-bengaluru-ka-india-jid-4692,renesas,"Senior Engineer, Analog Layout",test,analog_layout,,claude
+https://careers.micron.com/careers/job/44495506-servicenow-engineer-esg-health-safety-hyderabad-telangana-india?domain=micron.com,micron,"ServiceNow Engineer - ESG, Health & Safety",test,not_vlsi,,claude
+https://careers.micron.com/careers/job/45466527-senior-engineer-ip-verification-ams-verification-bengaluru-karnataka-india?domain=micron.com,micron,Senior Engineer IP Verification - AMS Verification,test,ams_verification,,claude
+https://careers.synopsys.com/job/hyderabad/architect-digital-design-high-speed-memory-interface-ip-hbm-ddr-lpddr/44408/100624924144,synopsys,Architect Digital Design -High Speed Memory Interface IP- HBM/DDR/LPDDR,test,architecture,rtl_design,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2029243EXTERNALENGLOBAL/Senior-ASIC-Layout-Engineer,cisco,Senior ASIC Layout Engineer,test,library_memory,analog_layout,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2503877,onsemi,Lead Digital Design Engineer,test,rtl_design,,claude
+https://careers.qualcomm.com/careers/job/446719958035-noc-design-verification-engineers-engineer-sr-engineer--bangalore-india?domain=qualcomm.com,qualcomm,NOC Design Verification Engineers (Engineer/Sr Engineer),test,design_verification,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25016704,texas_instruments,Lead DFT Engineer,test,dft,rtl_design,claude
+https://careers.arm.com/job/bengaluru/staff-principal-engineer-emulation-fpga/33099/103376705904,arm,Staff/Principal Engineer – Emulation/FPGA,test,emulation,fpga,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507211,onsemi,"Silicon Architect, Product and IP",test,architecture,analog_design,claude
+https://careers.micron.com/careers/job/46206468-principal-hpc-workflow-engineer-hyderabad-telangana-india?domain=micron.com,micron,Principal HPC Workflow Engineer,test,cad_eda,not_vlsi,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2026355EXTERNALENGLOBAL/Hardware-Design-Engineer-System-Lead-SI-System-Architecture,cisco,Hardware Design Engineer System Lead / SI/ System Architecture,test,not_vlsi,,claude
+https://jobs.nvidia.com/careers/job/893395965083-architect-performance-verification-and-analysis-india-bengaluru?domain=nvidia.com,nvidia,Architect - Performance Verification and Analysis,test,architecture,design_verification,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4724684005,astera_labs,System Validation Engineer,test,post_silicon,,claude
+https://careers.synopsys.com/job/bengaluru/asic-digital-design-verification-architect/44408/104387287952,synopsys,ASIC Digital Design/Verification Architect,test,rtl_design,architecture design_verification,claude
+https://careers.arm.com/job/bengaluru/engineer-tech-pnr-methodology/33099/101024454672,arm,Engineer- Tech PNR methodology,test,physical_design,cad_eda,claude
+https://careers.synopsys.com/job/noida/staff-physical-implementation-flow/44408/104294694288,synopsys,Staff - Physical Implementation Flow,test,physical_design,cad_eda,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/7664496003,samsung_semi,"Staff Engineer, Memory Systems Architecture",test,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25010048,texas_instruments,Analog EDA Frontend Lead Engineer,test,cad_eda,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25018758,texas_instruments,Digital Design Architect,test,rtl_design,architecture,claude
+https://jobs.infineon.com/careers/job/563808971195910-principal-engineer-design-bangalore?domain=infineon.com,infineon,Physical Design lead,test,physical_design,,claude
+https://jobs.ashbyhq.com/cerebras/0bdb4924-1e51-4139-a4e4-1e315f3a8eb4,cerebras,"Senior Manager, Production & Fleet Operations",test,not_vlsi,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2505953,onsemi,Senior Design Verification Engineer,test,design_verification,ams_verification,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5145059007,tenstorrent,"Sr/Staff Engineer, Formal Verification,System IP",test,formal_verification,,claude
+https://careers.qualcomm.com/careers/job/446719763569-senior-staff-engineer-%E2%80%93-rv-em-ir--bangalore-india?domain=qualcomm.com,qualcomm,Senior Staff Engineer – RV (EM/IR),test,power_integrity,,claude
+https://careers.synopsys.com/job/hyderabad/r-and-d-engineering-director/44408/99760751968,synopsys,"R&D Engineering, Director",test,library_memory,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25008334,texas_instruments,BCD Technologist,test,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4758818005,astera_labs,Lead SoC Design Engineer,test,rtl_design,,claude
+https://careers.qualcomm.com/careers/job/446722415897-design-verification-lead-engineer-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,Design Verification - Senior Engineer,test,design_verification,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2030422EXTERNALENGLOBAL/Senior-FPGA-Digital-Design-Development-Engineer-Hybrid,cisco,Senior FPGA Digital Design & Development Engineer (Hybrid),test,fpga,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2010153EXTERNALENGLOBAL/Junior-Hardware-Engineer-Signal-Power-Integrity-Israel-ETR,cisco,Junior Hardware Engineer - Signal & Power Integrity - Israel - ETR,test,not_vlsi,power_integrity,claude
+https://careers.qualcomm.com/careers/job/446721734572-silicon-validation-engineer-sr-lead-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,Silicon Validation Engineer,test,post_silicon,not_vlsi power_integrity,claude
+https://job-boards.greenhouse.io/samsungsemiconductor/jobs/7894226003,samsung_semi,Senior Physical Design Engineer,test,physical_design,,claude
+https://careers.micron.com/careers/job/41830255-principal-mts-analog-layout-engineer-%E2%80%93-hbm-hyderabad-telangana-india?domain=micron.com,micron,Principal / MTS Analog Layout Engineer – HBM,test,analog_layout,,claude
+https://careers.arm.com/job/bengaluru/staff-engineer-dft/33099/103459497472,arm,Staff Engineer- DFT,test,dft,,claude
+https://careers.synopsys.com/job/noida/senior-engineer-memory-design/44408/104641514208,synopsys,"Senior Engineer, Memory Design",test,library_memory,,claude
+https://careers.qualcomm.com/careers/job/446721353867-program-analyst-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,Program Analyst,test,not_vlsi,,claude
+https://careers.synopsys.com/job/noida/engineering-manager-embedded-memory-design/44408/104997777824,synopsys,"Engineering Manager, Embedded Memory Design",test,library_memory,,claude
+https://careers.arm.com/job/bengaluru/senior-layout-engineer/33099/99522005200,arm,Senior Layout Engineer,test,library_memory,analog_layout,claude
+https://jobs.ashbyhq.com/cerebras/d1754f03-8011-40ff-b85c-691abf23d59c,cerebras,Senior Staff AI Accelerator Performance Architect,test,architecture,not_vlsi,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2027018EXTERNALENGLOBAL/Hardware-Engineer-Power-Electronics-DC-DC-Buck-Converter-4-to-8-yrs,cisco,"Hardware Engineer - Power Electronics, DC_DC, Buck Converter - 4 to 8 yrs",test,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4717583005,astera_labs,Principal Product Technical Leader — AEC/SCM,test,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4748103005,astera_labs,Technical Lead Digital Design Engineer (AI Fabric),test,rtl_design,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4735007005,astera_labs,Silicon Design Architect,test,architecture,rtl_design,claude
+https://careers.synopsys.com/job/hyderabad/r-and-d-engineering-sr-staff-engineer/44408/99497627248,synopsys,"R&D Engineering, Sr Staff Engineer",test,library_memory,,claude
+https://jobs.infineon.com/careers/job/563808972118487-staff-engineer-digital-verification-bangalore-btp?domain=infineon.com,infineon,Staff Engineer Verification -IP Digital Functional Verification,test,design_verification,,claude
+https://careers.micron.com/careers/job/44786424-staff-engineer-physical-design-hyderabad-telangana-india?domain=micron.com,micron,"Staff Engineer, Physical Design",test,analog_layout,physical_design library_memory,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2505825,onsemi,"ENGR SR, PRODUCT; PROD&TEST",test,test_product,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2032285EXTERNALENGLOBAL/Senior-FPGA-Design-Engineer,cisco,Senior FPGA Design Engineer,test,fpga,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/5229569007,tenstorrent,"Sr. Staff Engineer, CPU (Front-End) Verification",test,design_verification,,claude
+https://careers.synopsys.com/job/bengaluru/applications-engineering-sr-staff-engineer-physical-verification/44408/101731559168,synopsys,"Applications Engineering, Sr Staff Engineer (Physical Verification)",test,cad_eda,physical_verification,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506499,onsemi,Analog Layout Engineer,test,analog_layout,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506722,onsemi,DFT Principal Engineer,test,dft,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2034072EXTERNALENGLOBAL/ASIC-Engineer,cisco,ASIC Engineer,test,physical_design,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2030248EXTERNALENGLOBAL/Senior-Account-Executive-Global-NY-NJ-TX,cisco,Senior Account Executive - Global - NY/NJ/TX,test,not_vlsi,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2026965EXTERNALENGLOBAL/Electrical-Engineering-Technical-Leader-10-years,cisco,Electrical Engineering Technical Leader | 10+ years,test,not_vlsi,,claude
+https://careers.qualcomm.com/careers/job/446718893361-data-converters-mixed-signal-lead-sr-staff-bangalore-india?domain=qualcomm.com,qualcomm,"Data Converters Mixed Signal Lead, Sr. Staff",test,analog_design,,claude
+https://jobs.ashbyhq.com/Etched/69e75a95-6476-452d-bb41-86ac7ce52a98,etched,Performance Modeling Engineer,test,architecture,not_vlsi,claude
+https://jobs.nvidia.com/careers/job/893398038126-senior-physical-verification-engineer-india-bengaluru?domain=nvidia.com,nvidia,Senior Physical Verification Engineer,test,physical_verification,,claude
+https://careers.qualcomm.com/careers/job/446715664054-engineer-staff-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,engineer staff,test,not_vlsi,,claude
+https://careers.synopsys.com/job/bengaluru/senior-solutions-engineer-rtl-zebu-emulation-soc-integration/44408/104068140192,synopsys,"Senior Solutions Engineer (RTL, ZeBu Emulation, SoC Integration)",test,emulation,design_verification rtl_design,claude
+https://careers.micron.com/careers/job/42254840-layout-engineer-dpg-lpddr-hyderabad-telangana-india?domain=micron.com,micron,Layout Engineer-DPG-LPDDR,test,analog_layout,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25010677,texas_instruments,Analog Circuit Design Engineer - AI/ML methodology,test,analog_design,,claude
+https://careers.qualcomm.com/careers/job/446719866523-senior-engineer-diagnostics-execution-integration-bangalore-india?domain=qualcomm.com,qualcomm,Senior Engineer -  Diagnostics Execution & Integration,test,dft,test_product,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25020439,texas_instruments,Manufacturing Product Engineer (RFAB),test,test_product,,claude
+https://jobs.infineon.com/careers/job/563808972287703-senior-manager-test-engineering-bangalore-btp?domain=infineon.com,infineon,Senior Manager test engineering,test,test_product,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506369,onsemi,Senior R&D Device Test and Characterization Engineer,test,test_product,post_silicon not_vlsi,claude
+https://careers.synopsys.com/job/bengaluru/asic-physical-design-sta-staff-engineer/44408/103473196656,synopsys,"ASIC Physical Design (STA), Staff Engineer",test,sta,physical_design,claude
+https://careers.synopsys.com/job/bengaluru/senior-staff-interface-ip-verification-engineer-pre-silicon-pcie-cxl-ddr-ethernet/44408/99675054304,synopsys,Senior Staff Interface IP Verification Engineer (Pre-Silicon- PCIe/CXL/DDR/Ethernet),test,design_verification,,claude
+https://job-boards.greenhouse.io/tenstorrent/jobs/4659518007,tenstorrent,"Design Verification Lead, AI Hardware",test,design_verification,,claude
+https://careers.synopsys.com/job/noida/r-and-d-engineering-sr-manager/44408/99965809792,synopsys,"R&D Engineering, Sr Manager",test,library_memory,,claude
+https://jobs.nvidia.com/careers/job/893395879803-senior-gpu-floorplan-design-engineer-india-bengaluru?domain=nvidia.com,nvidia,Senior GPU Floorplan Design Engineer,test,physical_design,,claude
+https://jobs.infineon.com/careers/job/563808961408546-senior-staff-engineer-design-bangalore-btp-india-?domain=infineon.com,infineon,Senior Staff Engineer Design,test,physical_design,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4754841005,astera_labs,Senior Design Verification Engineer (AI Fabric),test,design_verification,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2033826EXTERNALENGLOBAL/Leader-ASIC-Engineering,cisco,"Leader, ASIC Engineering",test,physical_design,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506721,onsemi,Staff STA Engineer,test,sta,,claude
+https://careers.micron.com/careers/job/42539530-engineer-standard-cell-layout-hyderabad-telangana-india?domain=micron.com,micron,Engineer-std cell layout,test,library_memory,analog_layout,claude
+https://jobs.nvidia.com/careers/job/893399095622-senior-import-export-analyst-india-bengaluru?domain=nvidia.com,nvidia,Senior Import Export Analyst,test,not_vlsi,,claude
+https://careers.synopsys.com/job/hyderabad/application-engineering-sr-engineer-icv-runset-development/44408/100380251104,synopsys,"Application Engineering, Sr Engineer - ICV Runset Development",test,cad_eda,physical_verification,claude
+https://jobs.infineon.com/careers/job/563808957686763-senior-staff-engineer-design-bangalore-btp?domain=infineon.com,infineon,Staff Engineer Design,test,dft,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507475,onsemi,Device Characterization & Yield Engineer,test,test_product,not_vlsi,claude
+https://careers.synopsys.com/job/bengaluru/analog-design-principal-engineer/44408/103682011072,synopsys,"Analog Design , Principal Engineer",test,analog_design,,claude
+https://careers.arm.com/job/bengaluru/staff-design-engineer-memory/33099/103720448272,arm,Staff Design Engineer - Memory,test,library_memory,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2025084EXTERNALENGLOBAL/Leader-Manager-ASIC-Design-Verification-Engineering-Verilog-UVM-TestBench-Technical-Leadership-Hardware-Emulation-SOC-Exp-15-years,cisco,"Leader/Manager, ASIC Design Verification Engineering || Verilog, UVM, TestBench, Technical Leadership, Hardware Emulation, SOC || Exp - 15 + years",test,design_verification,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25009817,texas_instruments,Lead Test Engineer,test,test_product,,claude
+https://careers.qualcomm.com/careers/job/446715900319-wireless-r-d-ip-verification-staff-sr-staff-engineer-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,Wireless R&D IP Verification Staff/Sr Staff Engineer,test,design_verification,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25010874,texas_instruments,Digital IC Design Engineer | Custom,test,rtl_design,,claude
+https://jobs.infineon.com/careers/job/563808972457082-senior-staff-engineer-digital-functional-verification-and-methodology-bangalore-btp?domain=infineon.com,infineon,Senior Staff Engineer Digital Functional Verification and Methodology,test,design_verification,cad_eda,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25009567,texas_instruments,Digital IC Design Engineer | BCP,test,rtl_design,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2507077,onsemi,Senior Test Development Engineer,test,test_product,,claude
+https://careers.qualcomm.com/careers/job/446720440617-senior-lead-physical-design-engineer-cpu-noida-uttar-pradesh-india?domain=qualcomm.com,qualcomm,Senior Lead Physical Design Engineer-CPU,test,physical_design,,claude
+https://careers.synopsys.com/job/bengaluru/staff-sr-staff-engineer-physical-design-and-signoff-synthesis-to-gds2/44408/95856495904,synopsys,Staff/ Sr Staff Engineer - Physical Design & Signoff (Synthesis to GDS2),test,physical_design,,claude
+https://jobs.infineon.com/careers/job/563808972594950-staff-engineer-digital-design-bangalore?domain=infineon.com,infineon,Staff Digital Design Engineer,test,rtl_design,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25012963,texas_instruments,Validation Engineering Intern,test,test_product,post_silicon,claude
+https://careers.qualcomm.com/careers/job/446721438588-sr-staff-engineer-android-telephony-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,Sr Staff Engineer- Android Telephony,test,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25018210,texas_instruments,Design Verification Engineer - Analog Mixed-Signal (AMS)  | BCP,test,ams_verification,,claude
+https://jobs.infineon.com/careers/job/563808972541822-senior-engineer-verification-bangalore-btp?domain=infineon.com,infineon,Senior Engineer - AMS Verification,test,ams_verification,,claude
+https://careers.micron.com/careers/job/43206887-design-engineer-hyderabad-telangana-india?domain=micron.com,micron,Design engineer,test,rtl_design,analog_design library_memory,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2021702EXTERNALENGLOBAL/Hardware-Engineer,cisco,Hardware Engineer,test,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25019875,texas_instruments,Digital Failure Analysis Engineer (Dallas/Richardson),test,test_product,dft post_silicon,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4737856005,astera_labs,"Tech Lead Engineer, Design Verification",test,design_verification,,claude
+https://jobs.ashbyhq.com/cerebras/f6d08ff0-97f9-4400-b747-96c17c99523a,cerebras,Physical Design Engineer,test,physical_design,,claude
+https://careers.synopsys.com/job/bengaluru/applications-engineering-sr-staff-engineer-physical-design/44408/101403651056,synopsys,"Applications Engineering, Sr Staff Engineer (Physical Design)",test,cad_eda,physical_design,claude
+https://careers.synopsys.com/job/noida/asic-digital-design-staff-engineer/44408/103439464640,synopsys,ASIC Digital Design Staff Engineer,test,design_verification,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25019556,texas_instruments,Digital Design Engineer,test,rtl_design,,claude
+https://jobs.infineon.com/careers/job/563808972337427-university-partnerships-product-localisation-lead-bangalore?domain=infineon.com,infineon,University Partnerships and Product Localization Lead,test,not_vlsi,,claude
+https://careers.qualcomm.com/careers/job/446721561657-cpu-design-verification-sr-lead-engineer-hyderabad-telang%C4%81na-india?domain=qualcomm.com,qualcomm,CPU Design Verification Sr Lead Engineer,test,design_verification,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25010704,texas_instruments,Analog IC Design Engineer | IPP MPP,test,analog_design,,claude
+https://jobs.renesas.com/job/staff-mask-design-engineer-in-bengaluru-ka-india-jid-7474,renesas,Staff Mask Design Engineer,test,analog_layout,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4754840005,astera_labs,Technical Lead Design Verification Engineer,test,design_verification,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25008864,texas_instruments,Senior Analog IC Designer - Audio Converters,test,analog_design,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2027367EXTERNALENGLOBAL/AI-CX-Solutions-Consultant-5-yrs-AI-tools-Python-Node-js,cisco,"AI CX Solutions Consultant -  5+yrs - AI tools, Python/Node.js",test,not_vlsi,,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4727465005,astera_labs,Principal Electrical Engineer – Smart Cable Modules,test,not_vlsi,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2031197EXTERNALENGLOBAL/High-Speed-SerDes-Design-Engineer-Acacia-Hybrid,cisco,High-Speed SerDes Design Engineer - Acacia (Hybrid),test,analog_design,,claude
+https://careers.cisco.com/global/en/job/CISCISGLOBAL2023214EXTERNALENGLOBAL/Account-Executive-Portfolio,cisco,Account Executive - Portfolio,test,not_vlsi,,claude
+https://careers.qualcomm.com/careers/job/446722328181-design-implementation-video-synthesis-engineer-bangalore-india?domain=qualcomm.com,qualcomm,Design Implementation (Video) Synthesis Engineer,test,physical_design,rtl_design sta,claude
+https://careers.qualcomm.com/careers/job/446720291936-soc-power-design-staff-sr-staff-bangalore-india?domain=qualcomm.com,qualcomm,SOC Power Design -Staff/Sr Staff,test,power_integrity,rtl_design architecture,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506131,onsemi,Sr. Equipment Engineering Section Head,test,not_vlsi,test_product,claude
+https://jobs.renesas.com/job/senior-test-engineer-in-bengaluru-ka-india-jid-6359,renesas,Senior Test Engineer,test,test_product,,claude
+https://careers.micron.com/careers/job/44139142-member-of-technical-staff-memory-design-hyderabad-telangana-india?domain=micron.com,micron,"Member of Technical Staff , Memory Design",test,library_memory,analog_design,claude
+https://job-boards.greenhouse.io/asteralabs/jobs/4751453005,astera_labs,Formal Verification Director,test,formal_verification,,claude
+https://hctz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2506999,onsemi,Field Applications Systems Engineer,test,not_vlsi,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25018763,texas_instruments,Digital Design Engineer - DFT,test,dft,rtl_design,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25020807,texas_instruments,"Manager, Data Engineering (Employee Identity Domain)",test,not_vlsi,,claude
+https://careers.synopsys.com/job/bengaluru/applications-engineering-staff-engineering-sta-primetime/44408/103676080544,synopsys,"Applications Engineering, Staff Engineering STA Primetime",test,cad_eda,sta,claude
+https://careers.micron.com/careers/job/44717200-staff-engineer-asic-layout-bengaluru-karnataka-india?domain=micron.com,micron,"STAFF ENGINEER, ASIC LAYOUT",test,analog_layout,,claude
+https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25017959,texas_instruments,Test Engineer - Power Interface,test,test_product,,claude
