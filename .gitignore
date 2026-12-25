@@ -40,3 +40,6 @@ Thumbs.db
 
 # CSV exports
 *.csv
+
+# CVs are personal; keep them on your own computer
+/*.pdf
