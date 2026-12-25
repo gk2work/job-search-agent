@@ -29,12 +29,12 @@ export default function Account({ user, guard, onAlerts, onSignOut, onDeleted })
   }
 
   return (
-    <section>
+    <section className="medium">
       <h1 tabIndex={-1}>Your account</h1>
       <p className="lead">Signed in as {user.email}.</p>
       <Problem>{error}</Problem>
 
-      <fieldset disabled={busy || !user.profile}>
+      <fieldset className="card part" disabled={busy || !user.profile}>
         <legend>New jobs by email</legend>
         <p className="help">
           {user.profile
@@ -55,7 +55,7 @@ export default function Account({ user, guard, onAlerts, onSignOut, onDeleted })
         {!user.profile && <a href="#/upload">Add a profile</a>}
       </fieldset>
 
-      <section className="part">
+      <section className="card part">
         <h2>Your data</h2>
         <p className="help">
           Download everything we hold about you, or delete it all. <a href="#/privacy">What we keep</a>
@@ -70,7 +70,7 @@ export default function Account({ user, guard, onAlerts, onSignOut, onDeleted })
         </div>
       </section>
 
-      <section className="part">
+      <section className="card part">
         <button disabled={busy} onClick={() => run(onSignOut)}>
           Sign out
         </button>

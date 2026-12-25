@@ -107,3 +107,10 @@ def test_oversized_and_foreign_requests_are_refused(client):
         headers = {"Sec-Fetch-Site": site}
         search = {"domains": ["dft"], "years": 3}
         assert client.post("/api/jobs", json=search, headers=headers).status_code == status
+
+
+def test_the_front_page_figures_are_real(client, store):
+    add_job(store, "twin", "DFT Engineer", "Pune, India")  # the same advert again is not another job
+    coverage = client.get("/api/options").json()["coverage"]
+    assert (coverage["jobs"], coverage["companies"]) == (4, ["Arm"])
+    assert len(coverage["updated"]) == 10

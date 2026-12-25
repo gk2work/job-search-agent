@@ -28,7 +28,7 @@ from .store import Store
 CODE_EMAIL = """\
 Your sign-in code is {code}
 
-Type it into the VLSI jobs page you left open. It works once, for {minutes} minutes.
+Type it into the VLSI Job page you left open. It works once, for {minutes} minutes.
 
 If you didn't ask for this, ignore it. Nobody can sign in without the code, so don't share it.
 """
@@ -119,7 +119,7 @@ def people_router(
             ) from None
         text = CODE_EMAIL.format(code=f"{code[:4]} {code[4:]}", minutes=int(CODE_LIFE.total_seconds() // 60))
         try:
-            mailer.send(email, "Your VLSI jobs sign-in code", text)
+            mailer.send(email, "Your VLSI Job sign-in code", text)
         except (OSError, smtplib.SMTPException):
             raise HTTPException(
                 502, "We could not send the email. Check the address and try again."
@@ -175,7 +175,7 @@ def people_router(
             ],
         }
         return JSONResponse(
-            data, headers={"Content-Disposition": 'attachment; filename="vlsi-jobs-my-data.json"'}
+            data, headers={"Content-Disposition": 'attachment; filename="vlsi-job-my-data.json"'}
         )
 
     @router.delete("/me", status_code=204)

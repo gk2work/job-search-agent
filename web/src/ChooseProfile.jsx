@@ -14,7 +14,7 @@ function Summary({ options, profile }) {
 export default function ChooseProfile({ options, here, account, onChoose }) {
   const { busy, error, run } = useAction()
   return (
-    <section>
+    <section className="card narrow">
       <h1 tabIndex={-1}>Which profile do you want to keep?</h1>
       <p className="lead">
         Your account already has a profile, and this browser has a different one. The other one will be deleted.

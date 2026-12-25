@@ -29,7 +29,7 @@ export default function SignIn({ hasProfile, onSignedIn }) {
   }
 
   return (
-    <section>
+    <section className="card narrow">
       <h1 tabIndex={-1}>Sign in or create an account</h1>
       <p className="lead">
         An account lets you track the jobs you apply to and get new matches by email. There is no password: we

@@ -1,4 +1,4 @@
-# VLSI job engine
+# VLSI Job: the engine
 
 Collects open jobs from chip companies' own career sites and sorts them into VLSI domains:
 RTL, verification, physical design, STA, DFT, analog, layout and more.

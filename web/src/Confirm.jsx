@@ -70,11 +70,11 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form className="medium" onSubmit={submit} noValidate>
       <h1 tabIndex={-1}>Check your profile</h1>
       <Intro draft={draft} />
 
-      <fieldset id="domains" tabIndex={-1} aria-describedby="domains-help">
+      <fieldset className="card" id="domains" tabIndex={-1} aria-describedby="domains-help">
         <legend>Your domains</legend>
         <p id="domains-help" className={tried && noDomain ? 'help bad' : 'help'}>
           {tried && noDomain ? 'Choose at least one domain.' : `Choose up to ${MAX_DOMAINS}.`}
@@ -122,7 +122,7 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Experience</legend>
         <label htmlFor="years">Years of chip design work</label>
         <input
@@ -152,7 +152,7 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
         ))}
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Where you’d like to work</legend>
         <p className="help">
           Leave all of these off to see jobs anywhere in India.
@@ -172,7 +172,7 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Skills</legend>
         <p className="help">
           Jobs that ask for these are listed higher. Select a skill to remove it.
@@ -213,7 +213,7 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
       </fieldset>
 
       <Problem>{error}</Problem>
-      <div className="actions">
+      <div className="actions sticky">
         <button className="primary" type="submit" disabled={busy}>
           Show jobs
         </button>

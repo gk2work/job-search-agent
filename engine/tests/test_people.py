@@ -238,7 +238,7 @@ def test_a_public_site_must_be_set_up_safely():
     public = {
         "VLSI_SITE_URL": "https://jobs.test/",
         "VLSI_SMTP_HOST": "smtp.test",
-        "VLSI_MAIL_FROM": "VLSI jobs <a@jobs.test>",
+        "VLSI_MAIL_FROM": "VLSI Job <a@jobs.test>",
         "VLSI_CONTACT": "a@jobs.test",
         "VLSI_SMTP_PASSWORD": "hunter2",
     }

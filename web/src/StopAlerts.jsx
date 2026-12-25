@@ -15,7 +15,7 @@ export default function StopAlerts({ token, onStopped }) {
     })
 
   return (
-    <section>
+    <section className="card narrow">
       <h1 tabIndex={-1}>Stop job emails</h1>
       {done ? (
         <p className="lead" role="status">

@@ -32,7 +32,7 @@ from .taxonomy import load_companies, load_skills, load_taxonomy
 
 READ_SECONDS = 20
 READERS = 2  # CVs read at the same time
-MAX_JOBS = 100
+MAX_JOBS = 500
 MAX_JSON = 64 * 1024  # everything except a CV is small
 CVS_PER_HOUR = 30  # from one visitor, as are the limits below
 SEARCHES_PER_MINUTE = 60
@@ -81,7 +81,7 @@ def _refusal(request: Request) -> JSONResponse | None:
 
 
 def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Settings) -> FastAPI:
-    app = FastAPI(title="VLSI jobs", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="VLSI Job", docs_url=None, redoc_url=None, openapi_url=None)
     readers = anyio.CapacityLimiter(READERS)
     taxonomy = load_taxonomy()
     company_names = {c.id: c.name for c in load_companies()[0]}
@@ -113,6 +113,14 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    def coverage() -> dict:
+        jobs, companies, updated = store.coverage("IN")
+        return {
+            "jobs": jobs,
+            "companies": sorted((company_names.get(c, c) for c in companies), key=str.lower),
+            "updated": updated and updated.date().isoformat(),
+        }
+
     @app.get("/api/options")
     def options() -> dict:
         groups: dict[str, list[str]] = {}
@@ -122,6 +130,7 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
             "domains": [{"id": d.id, "name": d.name, "group": d.group} for d in taxonomy.domains.values()],
             "skills": groups,
             "cities": list(CITIES),
+            "coverage": coverage(),
         }
 
     async def read_upload(request: Request, reader: Callable[[bytes], dict]) -> dict:

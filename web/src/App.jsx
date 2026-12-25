@@ -18,6 +18,17 @@ const STEPS = [
   ['profile', 'Check profile'],
   ['jobs', 'See jobs'],
 ]
+const TITLES = {
+  profile: 'Check your profile',
+  jobs: 'Your matches',
+  apply: 'Prepare your application',
+  tracker: 'Your applications',
+  'sign-in': 'Sign in',
+  choose: 'Choose a profile',
+  account: 'Your account',
+  privacy: 'Privacy',
+  'stop-alerts': 'Stop job emails',
+}
 const PAGES = [
   'upload',
   'profile',
@@ -61,6 +72,10 @@ export default function App() {
       (e) => setError(e.message),
     )
   }, [])
+
+  useEffect(() => {
+    document.title = TITLES[view] ? `${TITLES[view]} | VLSI Job` : 'VLSI Job: chip design jobs that fit your CV'
+  }, [view])
 
   useEffect(() => {
     if (!ready || shown.current === view) return
@@ -144,47 +159,52 @@ export default function App() {
     if (!differs) go(after)
   }
 
-  const inSteps = STEPS.some(([id]) => id === view)
-
   return (
     <>
+      <button className="skip" onClick={() => main.current?.querySelector('h1')?.focus()}>
+        Skip to the page
+      </button>
       <header className="bar">
-        <a className="brand" href="#/">
-          VLSI jobs
-        </a>
-        {ready && (
-          <nav aria-label="Main">
-            {profile && (
-              <a href="#/jobs" aria-current={view === 'jobs' ? 'page' : undefined}>
-                Jobs
+        <div className="wrap">
+          <a className="brand" href="#/">
+            <img src="/favicon.svg" alt="" width="28" height="28" />
+            VLSI Job
+          </a>
+          {ready && (
+            <nav aria-label="Main">
+              {profile && (
+                <a href="#/jobs" aria-current={view === 'jobs' ? 'page' : undefined}>
+                  Jobs
+                </a>
+              )}
+              <a href="#/tracker" aria-current={view === 'tracker' ? 'page' : undefined}>
+                Tracker
               </a>
-            )}
-            <a href="#/tracker" aria-current={view === 'tracker' ? 'page' : undefined}>
-              Tracker
-            </a>
-            {user ? (
-              <a href="#/account" aria-current={view === 'account' ? 'page' : undefined}>
-                Account
-              </a>
-            ) : (
-              <a
-                href="#/sign-in"
-                aria-current={view === 'sign-in' ? 'page' : undefined}
-                onClick={() => setAfter(view === 'tracker' ? 'tracker' : 'jobs')}
-              >
-                Sign in
-              </a>
-            )}
-          </nav>
-        )}
+              {user ? (
+                <a href="#/account" aria-current={view === 'account' ? 'page' : undefined}>
+                  Account
+                </a>
+              ) : (
+                <a
+                  className="button"
+                  href="#/sign-in"
+                  aria-current={view === 'sign-in' ? 'page' : undefined}
+                  onClick={() => setAfter(view === 'tracker' ? 'tracker' : 'jobs')}
+                >
+                  Sign in
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
       </header>
-      <main ref={main}>
+      <main ref={main} className={`wrap page-${view}`}>
         {error && (
           <p className="message bad" role="alert">
             {error}
           </p>
         )}
-        {ready && inSteps && view !== 'jobs' && (
+        {ready && view === 'profile' && (
           <ol className="steps" aria-label="Progress">
             {STEPS.map(([id, label]) => (
               <li key={id} aria-current={id === view ? 'step' : undefined}>
@@ -195,6 +215,7 @@ export default function App() {
         )}
         {ready && view === 'upload' && (
           <Upload
+            options={options}
             signedIn={Boolean(user)}
             onRead={(read) => {
               setDraft(read)
@@ -269,7 +290,10 @@ export default function App() {
         )}
       </main>
       <footer>
-        <a href="#/privacy">Privacy: what we keep, and how to delete it</a>
+        <div className="wrap">
+          <p>VLSI Job lists jobs from companies’ own career sites. You always apply on theirs.</p>
+          <a href="#/privacy">Privacy: what we keep, and how to delete it</a>
+        </div>
       </footer>
     </>
   )

@@ -1,6 +1,6 @@
 export default function Privacy({ contact }) {
   return (
-    <article>
+    <article className="card">
       <h1 tabIndex={-1}>Privacy</h1>
       <p className="lead">We keep as little as we can, and you can delete it yourself at any time.</p>
 

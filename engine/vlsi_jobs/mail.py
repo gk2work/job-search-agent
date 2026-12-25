@@ -24,7 +24,7 @@ class BadSettings(Exception):
 class Settings:
     site_url: str = "http://127.0.0.1:8000"
     contact: str = ""  # shown on the privacy page
-    mail_from: str = "VLSI jobs <jobs@localhost>"
+    mail_from: str = "VLSI Job <jobs@localhost>"
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""

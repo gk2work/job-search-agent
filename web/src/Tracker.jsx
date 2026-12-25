@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { changeTracked, getTracked, trackJob, untrack } from './api'
+import { asDay, Monogram } from './JobParts'
 import Problem from './Problem'
 import { STATUSES } from './statuses'
 import { useAction } from './useAction'
 
-const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 const EMPTY = { title: '', company: '', url: '' }
 
 function Entry({ job, guard, onChange, onRemove }) {
@@ -18,22 +18,27 @@ function Entry({ job, guard, onChange, onRemove }) {
     })
 
   return (
-    <li>
-      <h2>
-        {job.url ? (
-          <a href={job.url} target="_blank" rel="noopener noreferrer">
-            {job.title}
-          </a>
-        ) : (
-          job.title
-        )}
-      </h2>
-      <p className="facts">
-        <strong>{job.company}</strong>
-        <span>Added {day.format(new Date(job.added_at))}</span>
-        {job.applied_at && <span>Applied {day.format(new Date(job.applied_at))}</span>}
-        {job.gone && <span className="gone">No longer advertised</span>}
-      </p>
+    <li className="card">
+      <div className="job-head">
+        <Monogram company={job.company} />
+        <div className="job-title">
+          <h2>
+            {job.url ? (
+              <a href={job.url} target="_blank" rel="noopener noreferrer">
+                {job.title}
+              </a>
+            ) : (
+              job.title
+            )}
+          </h2>
+          <p className="facts">
+            <strong>{job.company}</strong>
+            <span>Added {asDay(job.added_at)}</span>
+            {job.applied_at && <span>Applied {asDay(job.applied_at)}</span>}
+            {job.gone && <span className="gone">No longer advertised</span>}
+          </p>
+        </div>
+      </div>
       <div className="track">
         <div>
           <label htmlFor={`status-${job.id}`}>Status</label>
@@ -107,7 +112,7 @@ function AddJob({ guard, onAdded }) {
   }
 
   return (
-    <details>
+    <details className="card">
       <summary>Add a job you found elsewhere</summary>
       <form onSubmit={submit}>
         <label htmlFor="new-title">Job title</label>
@@ -145,7 +150,7 @@ export default function Tracker({ user, guard, onSignIn }) {
 
   if (!signedIn)
     return (
-      <section>
+      <section className="card narrow">
         <h1 tabIndex={-1}>Track your applications</h1>
         <p className="lead">
           Save jobs, note where each application stands, and see when an advert is taken down. This needs an
@@ -169,19 +174,18 @@ export default function Tracker({ user, guard, onSignIn }) {
           {jobs.length === 0 ? (
             <p className="lead">Nothing here yet. Press “Save” on a job in your list, or add one below.</p>
           ) : (
-            <p>
-              <label htmlFor="only">Show</label>{' '}
-              <select id="only" value={only} onChange={(e) => setOnly(e.target.value)}>
-                <option value="">All ({jobs.length})</option>
-                {Object.entries(STATUSES).map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label} ({count(id)})
-                  </option>
-                ))}
-              </select>
-            </p>
+            <div className="tabs" role="group" aria-label="Show">
+              {[['', 'All'], ...Object.entries(STATUSES)].map(([id, label]) => (
+                <button key={id} aria-pressed={only === id} onClick={() => setOnly(id)}>
+                  {label} <span className="count">{id ? count(id) : jobs.length}</span>
+                </button>
+              ))}
+            </div>
           )}
           <AddJob guard={guard} onAdded={async () => setJobs(await guard(getTracked()))} />
+          {jobs.length > 0 && shown.length === 0 && (
+            <p className="card empty">No jobs at this stage.</p>
+          )}
           <ul className="jobs">
             {shown.map((job) => (
               <Entry

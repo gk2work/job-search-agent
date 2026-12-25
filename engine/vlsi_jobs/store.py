@@ -191,6 +191,17 @@ class Store:
         with self.engine.connect() as db:
             return {(r.company_id, r.external_id): r.id for r in db.execute(query)} if adverts else {}
 
+    def coverage(self, country: str) -> tuple[int, list[str], datetime | None]:
+        """(different jobs open, companies with one, when a job was last seen on its site)."""
+        here = (jobs.c.closed_at.is_(None), jobs.c.status == "classified", jobs.c.country == country)
+        with self.engine.connect() as db:
+            count, updated = db.execute(
+                sa.select(sa.func.count(jobs.c.fingerprint.distinct()), sa.func.max(jobs.c.last_seen)).where(
+                    *here
+                )
+            ).one()
+            return count, list(db.scalars(sa.select(jobs.c.company_id).where(*here).distinct())), updated
+
     def counts(self) -> list[sa.Row]:
         india = sa.func.sum(sa.case((jobs.c.country == "IN", 1), else_=0)).label("india")
         query = (
