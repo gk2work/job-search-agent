@@ -1,0 +1,212 @@
+# VLSI knowledge base. Edit this file to teach the engine; no code changes needed.
+#
+# Terms are matched as whole words, ignoring case. A space also matches a hyphen, so
+# "post silicon" finds "post-silicon". A leading "re:" marks a regular expression.
+#
+#   titles      job-title phrases that settle the domain
+#   signature   phrases that rarely appear outside this domain (count double)
+#   evidence    supporting phrases that neighbouring domains also use
+#   beats       broader domains to ignore when this one also matches the title
+#   neighbours  domains an engineer can plausibly move to or from
+
+domains:
+  rtl_design:
+    name: RTL Design
+    group: Front end
+    titles: [rtl, logic design, digital design, asic design, soc design, ip design, micro architecture, microarchitecture, digital ic design, front end design, frontend design, soc integration, digital engineer, ip logic, cpu design, "re:digital (ic |hardware )?designer", asic engineer, asic digital]
+    signature: [rtl design, rtl coding, micro architecture, microarchitecture, rtl development, synthesizable, write rtl, logic design, "re:\\b(develop|implement|own|write|create)\\w* (the )?(\\w+ ){0,3}rtl\\b"]
+    evidence: [rtl, verilog, systemverilog, vhdl, lint, cdc, rdc, clock domain crossing, spyglass, amba, axi, synthesis, upf, digital design, design specification]
+    neighbours: [architecture, fpga, design_verification, sta]
+    search: [RTL design engineer, digital design engineer]
+
+  architecture:
+    name: Architecture & Modelling
+    group: Front end
+    titles: [soc architect, cpu architect, gpu architect, chip architect, asic architect, silicon architect, performance architect, system architect, architecture engineer, performance modeling, performance modelling, memory architect, "re:(soc|cpu|gpu|asic|ip|hardware|hw|dsp|power|silicon|noc|interconnect|computer) architect(ure)?\\b", "re:\\basic \\w+ architect\\b"]
+    signature: [performance model, performance modeling, performance modelling, architectural model, architecture exploration, architectural exploration, cycle accurate, computer architecture, design space exploration]
+    evidence: [systemc, simulator, benchmark, workload analysis, workloads, power performance area, trade offs, tradeoffs, isa, architecture definition, architecture specification]
+    neighbours: [rtl_design, design_verification]
+    search: [SoC architect]
+
+  fpga:
+    name: FPGA Design
+    group: Front end
+    titles: [fpga]
+    signature: [vivado, quartus, fpga design, fpga development, libero, xilinx fpga]
+    evidence: [fpga, xilinx, altera, vhdl, timing constraints, zynq]
+    beats: [rtl_design]
+    neighbours: [rtl_design, emulation]
+    search: [FPGA engineer]
+
+  design_verification:
+    name: Design Verification
+    group: Verification
+    titles: [design verification, functional verification, verification engineer, verification, dv engineer, dv, uvm, soc verification, asic verification, pre silicon verification, pre silicon validation]
+    signature: [uvm, testbench, test bench, constrained random, functional coverage, coverage closure, verification environment, verification plan, test plan development, vcs, xcelium, questa]
+    evidence: [design verification, functional verification, systemverilog, scoreboard, code coverage, regression, regressions, assertions, sva, gate level simulation, vip, verification ip, simulation]
+    neighbours: [formal_verification, ams_verification, emulation, post_silicon, rtl_design]
+    search: [design verification engineer]
+
+  formal_verification:
+    name: Formal Verification
+    group: Verification
+    titles: [formal verification, formal property, formal engineer]
+    signature: [jaspergold, jasper, vc formal, formal property verification, formal methods, model checking, formal proofs, formal testbench]
+    evidence: [formal verification, sva, assertions, sequential equivalence, convergence, abstraction]
+    beats: [design_verification]
+    neighbours: [design_verification]
+    search: [formal verification engineer]
+
+  ams_verification:
+    name: Analog/Mixed-Signal Verification
+    group: Verification
+    titles: ["re:(analog|mixed[- ]signal|ams|dms)\\b.{0,25}verif", "re:verif\\w*.{0,20}\\b(ams|mixed[- ]signal|analog)\\b"]
+    signature: [real number modeling, real number modelling, rnm, wreal, verilog ams, ams verification, mixed signal verification, ams simulation, behavioral modeling of analog]
+    evidence: [verilog a, uvm ams, mixed signal, analog, behavioral models, xcelium, spectre]
+    beats: [design_verification, analog_design]
+    neighbours: [design_verification, analog_design]
+    search: [mixed signal verification engineer]
+
+  emulation:
+    name: Emulation & Prototyping
+    group: Verification
+    titles: [emulation, fpga prototyping, prototyping, hardware acceleration engineer]
+    signature: [palladium, zebu, veloce, protium, haps, emulation platform, emulation platforms, emulation models, fpga prototyping, transactors, s2c]
+    evidence: [emulation, prototyping, fpga, co verification, hybrid emulation, speed bridge]
+    beats: [design_verification, fpga]
+    neighbours: [design_verification, fpga, post_silicon]
+    search: [emulation engineer]
+
+  physical_design:
+    name: Physical Design
+    group: Back end
+    titles: [physical design, pnr, place and route, "place & route", apr, rtl2gds, rtl to gds, rtl to gdsii, netlist to gds, physical implementation, asic implementation, soc implementation, backend design, back end design, floorplan, floorplanning, digital implementation, clock tree, physical synthesis, digital backend, silicon implementation, pd engineer]
+    signature: [innovus, icc2, icc ii, fusion compiler, place and route, "place & route", clock tree synthesis, cts, floorplanning, floorplan, floor planning, pnr, rtl to gds, rtl to gdsii, rtl2gds, netlist to gds, netlist to gdsii, physical design]
+    evidence: [timing closure, congestion, physical verification, ir drop, tape out, tapeout, power planning, ppa, eco, placement, routing, primetime, calibre, signoff, sign off]
+    neighbours: [sta, physical_verification, power_integrity, rtl_design]
+    search: [physical design engineer]
+
+  sta:
+    name: Static Timing Analysis
+    group: Back end
+    titles: [sta, static timing, timing engineer, timing closure, timing analysis, timing signoff, timing design, timing constraints, synthesis engineer, synthesis and sta, asic timing, timing methodology, "re:\\b(soc|cpu|gpu|chip|asic|full chip) timing\\b"]
+    signature: [primetime, tempus, static timing analysis, sdc, timing constraints, timing signoff, ocv, aocv, pocv]
+    evidence: [timing closure, sta, setup and hold, timing eco, synthesis, design compiler, genus, multi corner, crosstalk, clock domain]
+    beats: [physical_design]
+    neighbours: [physical_design, rtl_design]
+    search: [static timing analysis engineer]
+
+  physical_verification:
+    name: Physical Verification
+    group: Back end
+    titles: [physical verification, drc, lvs, layout verification, "re:\\bpv engineer"]
+    signature: [runset, runsets, rule deck, rule decks, drc lvs, pegasus, icv, ic validator, svrf, fill insertion, perc]
+    evidence: [calibre, drc, lvs, erc, antenna, dfm, density]
+    beats: [physical_design, design_verification, analog_layout]
+    neighbours: [physical_design, analog_layout]
+    search: [physical verification engineer]
+
+  power_integrity:
+    name: Power & IR/EM Signoff
+    group: Back end
+    titles: [power integrity, ir drop, em ir, emir, low power design, power analysis, power signoff, power methodology, low power engineer, soc power, asic power]
+    signature: [redhawk, voltus, totem, ir drop analysis, em ir, emir, power grid, dynamic ir, primepower, powerartist, ptpx, joules]
+    evidence: [ir drop, electromigration, power analysis, power estimation, upf, power delivery network, pdn, low power]
+    beats: [physical_design]
+    neighbours: [physical_design, sta]
+    search: [power integrity engineer]
+
+  dft:
+    name: Design for Test (DFT)
+    group: Test
+    titles: [dft, design for test, design for testability, atpg, mbist, scan insertion, dfx, bist]
+    signature: [tessent, atpg, mbist, testkompress, tetramax, testmax, scan insertion, scan compression, scan chains, lbist, memory bist, modus, boundary scan, ijtag, dftmax, stuck at]
+    evidence: [dft, scan, jtag, test patterns, pattern generation, fault coverage, test coverage, ate, "ieee 1149", "ieee 1687", "ieee 1500"]
+    beats: [rtl_design, design_verification, sta, physical_design]
+    neighbours: [test_product, physical_design, rtl_design]
+    search: [DFT engineer]
+
+  post_silicon:
+    name: Post-Silicon Validation
+    group: Test
+    titles: [post silicon, silicon validation, silicon bring up, bring up, electrical validation, characterization engineer, validation engineer, silicon characterization, bench characterization, system validation, chip validation, analog validation, lab validation, ic validation, characterization, silicon debug]
+    signature: [post silicon, silicon validation, silicon bring up, silicon debug, electrical validation, bench characterization, silicon characterization, lab equipment]
+    evidence: [bring up, oscilloscope, oscilloscopes, logic analyzer, logic analyzers, spectrum analyzer, lab, bench, characterization, labview, validation plan, bert, evaluation board]
+    neighbours: [design_verification, test_product, emulation]
+    search: [post silicon validation engineer]
+
+  test_product:
+    name: Test & Product Engineering
+    group: Test
+    titles: [test engineer, product engineer, ate, test development, product test, yield engineer, test engineering, product engineering, yield, product development engineer, test development engineer, wafer sort, probe engineer, test program, foundry engineer]
+    signature: [advantest, teradyne, 93k, v93000, ultraflex, j750, wafer sort, test program, test programs, probe card, load board, final test, yield analysis, yield improvement]
+    evidence: [ate, yield, test time, production test, wafer, qualification, reliability, high volume manufacturing, failure analysis, test hardware]
+    neighbours: [dft, post_silicon]
+    search: [semiconductor test engineer]
+
+  analog_design:
+    name: Analog & RF Design
+    group: Analog
+    titles: [analog design, analog ic, analog, mixed signal, rf design, rfic, rf ic, serdes design, serdes, analog circuit, circuit design, circuit designer, pll, power management ic, data converter, ams design, power ip, rf engineer, "re:\\b(high[- ]speed|custom|sram|memory|io|i/o|power) circuit"]
+    signature: [spectre, analog design, analog circuit, analog circuits, bandgap, op amp, op amps, opamp, ldo, ldos, data converters, adc, dac, transistor level, analog ic design, rfic, lna, cadence virtuoso, hspice, charge pump]
+    evidence: [pll, plls, serdes, mixed signal, cmos, circuit design, matlab, finfet, amplifiers, noise, monte carlo, schematic, voltage regulators]
+    neighbours: [analog_layout, ams_verification, library_memory]
+    search: [analog design engineer]
+
+  analog_layout:
+    name: Analog & Custom Layout
+    group: Analog
+    titles: [analog layout, custom layout, layout design, layout engineer, layout designer, mask design, mask designer, mask layout, ic layout, layout, memory layout]
+    signature: [custom layout, analog layout, mask design, layout design, virtuoso layout, virtuoso xl, virtuoso vxl, common centroid, device matching, layout techniques, layout engineer, hand crafted, shielding, layout of]
+    evidence: [calibre, virtuoso, drc, lvs, matching, parasitic, parasitics, electromigration, latch up, esd, finfet, floorplan]
+    beats: [analog_design, physical_design, library_memory]
+    neighbours: [analog_design, physical_verification]
+    search: [analog layout engineer]
+
+  cad_eda:
+    name: CAD & EDA Tools
+    group: Enablement
+    titles: [cad engineer, cad, eda, design automation, design methodology, methodology engineer, flow development, design flow, tool development, pdk, design enablement, methodology]
+    signature: [cad flow, cad flows, design automation, eda tools development, flow development, methodology development, pdk, pdks, pcell, pcells, eda software, eda flows, tool flows, design enablement, eda products, electronic design automation, skill programming]
+    evidence: [eda, methodology, flow automation, tcl, perl, automation, scripting, tool evaluation, design flows]
+    neighbours: [physical_design, design_verification, library_memory]
+    search: [CAD engineer EDA]
+
+  library_memory:
+    name: Library & Memory Design
+    group: Enablement
+    titles: [standard cell, library characterization, memory design, sram design, sram, memory compiler, cell library, foundation ip, library engineer, dram design, nand design, memory circuit]
+    signature: [standard cell, standard cells, library characterization, liberate, siliconsmart, memory compiler, memory compilers, bitcell, bit cell, sram design, liberty, sense amplifier, sense amplifiers]
+    evidence: [sram, register file, liberty files, lib files, hspice, spice, memory design, dram, nand, characterization]
+    beats: [analog_design]
+    neighbours: [analog_design, analog_layout, cad_eda]
+    search: [memory design engineer, standard cell library]
+
+# Titles that suggest chip work without naming a domain. If the description does not settle
+# one of these, the job is marked "unclear" instead of being dropped.
+chip_titles: [asic, soc, vlsi, silicon, semiconductor, chip, chiplet, ic, cpu, gpu, circuit, tapeout, design engineer, design engineering, hardware engineer, hardware design, ip engineer, technical staff, serdes, dsp]
+
+# Titles outside chip design. A domain title found alongside one still wins,
+# except for the "always" list.
+out_of_scope:
+  always: ["re:\\b(package|packaging|substrate|pcb|board|photonics?)\\b.{0,15}\\b(design|layout)", network security, sales, account manager, recruiter, talent acquisition, human resources, hr, attorney, counsel, paralegal, accountant, accounting, payroll, finance, financial, tax, treasury, marketing, communications, buyer, procurement, facilities, janitor, warehouse, logistics, customs, executive assistant, administrative assistant, security officer, nurse, chef, ehs, technician, business development, customer service, supply chain, planner, auditor, investor relations, workplace]
+  titles: [software, firmware, frontend developer, full stack, fullstack, backend developer, web developer, data scientist, data engineer, machine learning, deep learning, ai engineer, devops, site reliability, sre, cloud, kernel, driver, embedded, linux, compiler, network engineer, it, sap, salesforce, database, cybersecurity, security engineer, program manager, project manager, product manager, technical writer, field application, applications engineer, application engineer, solutions engineer, solutions architect, process engineer, process integration, equipment engineer, manufacturing, industrial engineer, mechanical, thermal, packaging, package design, board design, pcb, quality engineer, supplier, operator, maintenance, photonics, optical, lithography, etch, metrology, module engineer, process development, qa engineer, customer engineer, business analyst, scrum, ux, reliability engineer, firmware engineer, developer, device engineer, field service, wireless systems, package, signal integrity, sipi, photonic, data center, datacenter, administrator, graphic designer, controller, operations, platform engineer, runtime, inference, ml, research scientist, storyteller, brand, content, editor, writer]
+
+# Tools that do the same job. Knowing one earns partial credit for another.
+equivalent_tools:
+  place_and_route: [Innovus, ICC2, Fusion Compiler, Aprisa]
+  logic_synthesis: [Design Compiler, Genus, Fusion Compiler]
+  timing_signoff: [PrimeTime, Tempus]
+  physical_verification: [Calibre, IC Validator, Pegasus]
+  extraction: [StarRC, Quantus, Calibre xRC]
+  power_signoff: [RedHawk, Voltus, PrimePower]
+  simulation: [VCS, Xcelium, Questa]
+  formal: [JasperGold, VC Formal, Questa Formal]
+  emulation: [Palladium, ZeBu, Veloce]
+  prototyping: [HAPS, Protium]
+  dft: [Tessent, TestMAX, Modus]
+  circuit_simulation: [Spectre, HSPICE, PrimeSim, AFS]
+  custom_layout: [Virtuoso, Custom Compiler]
+  lint_cdc: [SpyGlass, Jasper CDC, Questa CDC]
+  library_characterization: [Liberate, SiliconSmart]
+  ate: [V93000, UltraFLEX, J750]

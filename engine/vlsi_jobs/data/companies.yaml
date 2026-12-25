@@ -1,0 +1,46 @@
+# Companies whose own career sites offer an open job feed.
+# Each entry returned live jobs when it was added (December 2026).
+companies:
+  - {id: intel, name: Intel, platform: workday, host: intel.wd1.myworkdayjobs.com, tenant: intel, site: External}
+  - {id: nvidia, name: NVIDIA, platform: workday, host: nvidia.wd5.myworkdayjobs.com, tenant: nvidia, site: NVIDIAExternalCareerSite}
+  - {id: broadcom, name: Broadcom, platform: workday, host: broadcom.wd1.myworkdayjobs.com, tenant: broadcom, site: External_Career}
+  - {id: cadence, name: Cadence, platform: workday, host: cadence.wd1.myworkdayjobs.com, tenant: cadence, site: External_Careers}
+  - {id: marvell, name: Marvell, platform: workday, host: marvell.wd1.myworkdayjobs.com, tenant: marvell, site: MarvellCareers}
+  - {id: nxp, name: NXP, platform: workday, host: nxp.wd116.myworkdayjobs.com, tenant: nxp, site: careers}
+  - {id: analog_devices, name: Analog Devices, platform: workday, host: analogdevices.wd1.myworkdayjobs.com, tenant: analogdevices, site: External}
+  - {id: globalfoundries, name: GlobalFoundries, platform: workday, host: globalfoundries.wd1.myworkdayjobs.com, tenant: globalfoundries, site: External}
+  - {id: micron, name: Micron, platform: workday, host: micron.wd1.myworkdayjobs.com, tenant: micron, site: External}
+  - {id: microchip, name: Microchip, platform: workday, host: microchiphr.wd5.myworkdayjobs.com, tenant: microchiphr, site: External}
+  - {id: sifive, name: SiFive, platform: workday, host: sifive.wd1.myworkdayjobs.com, tenant: sifive, site: sifivecareers}
+  - {id: silicon_labs, name: Silicon Labs, platform: workday, host: silabs.wd1.myworkdayjobs.com, tenant: silabs, site: siliconlabscareers}
+  - {id: lattice, name: Lattice Semiconductor, platform: workday, host: latticesemi.wd5.myworkdayjobs.com, tenant: latticesemi, site: latticesemiconductorscareers}
+  - {id: semtech, name: Semtech, platform: workday, host: semtech.wd1.myworkdayjobs.com, tenant: semtech, site: SemtechCareers}
+  - {id: allegro, name: Allegro MicroSystems, platform: workday, host: allegromicro.wd5.myworkdayjobs.com, tenant: allegromicro, site: allegrocareers}
+  - {id: cisco, name: Cisco, platform: workday, host: cisco.wd5.myworkdayjobs.com, tenant: cisco, site: Cisco_Careers}
+  - {id: tenstorrent, name: Tenstorrent, platform: greenhouse, board: tenstorrent}
+  - {id: astera_labs, name: Astera Labs, platform: greenhouse, board: asteralabs}
+  - {id: samsung_semi, name: Samsung Semiconductor, platform: greenhouse, board: samsungsemiconductor}
+  - {id: lightmatter, name: Lightmatter, platform: greenhouse, board: lightmatter}
+  - {id: sambanova, name: SambaNova, platform: greenhouse, board: sambanovasystems}
+  - {id: cerebras, name: Cerebras, platform: ashby, board: cerebras}
+  - {id: credo, name: Credo, platform: ashby, board: credo}
+  - {id: etched, name: Etched, platform: ashby, board: etched}
+  - {id: texas_instruments, name: Texas Instruments, platform: oracle, host: edbz.fa.us2.oraclecloud.com, site: CX}
+  - {id: onsemi, name: onsemi, platform: oracle, host: hctz.fa.us2.oraclecloud.com, site: CX_1}
+
+# Known gaps. Shown by `vlsi-jobs companies` so missing coverage is never hidden.
+unavailable:
+  - {name: Qualcomm, reason: Workday feed is empty; main site blocks automated clients}
+  - {name: Infineon, reason: career site blocks automated clients}
+  - {name: Renesas, reason: SmartRecruiters robots.txt disallows bots}
+  - {name: Mirafra, reason: SmartRecruiters robots.txt disallows bots}
+  - {name: eInfochips, reason: SmartRecruiters robots.txt disallows bots}
+  - {name: Synopsys, reason: no open feed found}
+  - {name: AMD, reason: feed did not respond}
+  - {name: Arm, reason: no open feed checked yet}
+  - {name: MediaTek, reason: only a China job board found}
+  - {name: Tessolve, reason: no open feed checked yet}
+  - {name: Wipro VLSI, reason: no open feed checked yet}
+  - {name: HCL, reason: no open feed found for India}
+  - {name: Siemens EDA, reason: no open feed found}
+  - {name: Sasken, reason: no open feed found}

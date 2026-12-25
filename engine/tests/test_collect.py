@@ -1,0 +1,191 @@
+"""Collection rules, tested against a fake career site so no real site is contacted."""
+
+import asyncio
+import json
+import time
+
+import httpx
+import pytest
+
+from vlsi_jobs.http import Blocked, FetchError, PoliteClient, _platform
+from vlsi_jobs.models import Company
+from vlsi_jobs.pipeline import refresh_company
+from vlsi_jobs.store import Store
+
+ACME = Company("acme", "Acme", "workday", {"host": "acme.test", "tenant": "acme", "site": "Jobs"})
+GREEN = Company("green", "Green", "greenhouse", {"board": "green"})
+
+
+class Site:
+    """A fake Workday board. `reported_total` above 400 makes the engine search by term."""
+
+    def __init__(self, titles, reported_total=None, robots="", down=False):
+        self.titles, self.reported_total, self.robots, self.down = dict(titles), reported_total, robots, down
+        self.hidden, self.detail_calls = set(), []
+
+    def __call__(self, request):
+        path = request.url.path
+        if path == "/robots.txt":
+            return httpx.Response(200, text=self.robots)
+        if self.down:
+            return httpx.Response(500)
+        if path.endswith("/jobs"):
+            offset = json.loads(request.content)["offset"]
+            visible = [k for k in self.titles if k not in self.hidden]
+            page = [{"externalPath": k, "title": self.titles[k]} for k in visible[offset : offset + 20]]
+            return httpx.Response(200, json={"total": self.reported_total or len(visible), "jobPostings": page})
+        key = path.removeprefix("/wday/cxs/acme/Jobs")
+        self.detail_calls.append(key)
+        if key not in self.titles:
+            return httpx.Response(404)
+        info = {
+            "jobDescription": "<p>5+ years of experience</p><li>Tessent &amp; ATPG</li>",
+            "location": "Bengaluru",
+            "startDate": "2026-12-01",
+        }
+        return httpx.Response(200, json={"jobPostingInfo": info})
+
+
+def run(site, store, company=ACME):
+    async def go():
+        async with PoliteClient(interval=0, retries=0, transport=httpx.MockTransport(site)) as client:
+            return await refresh_company(client, store, company)
+
+    return asyncio.run(go())
+
+
+@pytest.fixture
+def store(tmp_path):
+    return Store(f"sqlite:///{tmp_path}/jobs.db")
+
+
+def test_new_job_is_stored_with_domain_country_and_experience(store):
+    report = run(Site({"/job/1": "DFT Engineer", "/job/2": "Sales Manager"}), store)
+    assert (report.listed, report.added) == (2, 1)
+    [job] = store.search()
+    assert (job.domain, job.country, job.experience_min) == ("dft", "IN", 5)
+    assert "Tessent & ATPG" in job.description
+    assert job.url == "https://acme.test/Jobs/job/1"
+
+
+def test_all_pages_are_read(store):
+    assert run(Site({f"/job/{i}": "DFT Engineer" for i in range(45)}), store).added == 45
+
+
+def test_known_jobs_are_not_fetched_again(store):
+    site = Site({"/job/1": "DFT Engineer"})
+    run(site, store)
+    run(site, store)
+    assert site.detail_calls == ["/job/1"]
+
+
+def test_removed_job_is_closed(store):
+    site = Site({"/job/1": "DFT Engineer", "/job/2": "RTL Design Engineer"})
+    run(site, store)
+    del site.titles["/job/1"]
+    assert run(site, store).closed == 1
+    assert [j.domain for j in store.search()] == ["rtl_design"]
+
+
+def test_job_missing_from_a_partial_search_is_checked_before_closing(store):
+    site = Site({"/job/1": "DFT Engineer", "/job/2": "RTL Design Engineer"}, reported_total=5000)
+    run(site, store)
+    site.hidden.add("/job/1")  # still open, just not returned
+    assert run(site, store).closed == 0
+    del site.titles["/job/1"]  # really gone
+    assert run(site, store).closed == 1
+
+
+def test_an_outage_never_closes_jobs(store):
+    site = Site({"/job/1": "DFT Engineer"})
+    run(site, store)
+    site.down = True
+    assert run(site, store).error
+    assert len(store.search()) == 1
+
+
+def test_robots_txt_is_obeyed(store):
+    report = run(Site({"/job/1": "DFT Engineer"}, robots="User-agent: *\nDisallow: /"), store)
+    assert "robots.txt" in report.error
+
+
+def test_refusal_is_reported_not_retried():
+    calls = []
+
+    def refuse(request):
+        calls.append(request.url.path)
+        return httpx.Response(404 if request.url.path == "/robots.txt" else 403)
+
+    async def go():
+        async with PoliteClient(interval=0, transport=httpx.MockTransport(refuse)) as client:
+            await client.json("https://acme.test/x")
+
+    with pytest.raises(Blocked):
+        asyncio.run(go())
+    assert calls == ["/robots.txt", "/x"]
+
+
+def test_unreachable_robots_txt_stops_collection():
+    # RFC 9309: a server error on robots.txt means "assume everything is disallowed".
+    async def go():
+        transport = httpx.MockTransport(lambda request: httpx.Response(503))
+        async with PoliteClient(interval=0, retries=0, transport=transport) as client:
+            await client.json("https://acme.test/x")
+
+    with pytest.raises(FetchError):
+        asyncio.run(go())
+
+
+def test_greenhouse_double_escaped_html_and_repeat_adverts(store):
+    job = {
+        "title": "Physical Design Engineer",
+        "absolute_url": "https://green.test/1",
+        "location": {"name": "Hyderabad, India"},
+        "first_published": "2026-12-01T00:00:00-05:00",
+        "content": "&lt;p&gt;Innovus &amp;amp; CTS&lt;/p&gt;",
+    }
+    payload = {"jobs": [{**job, "id": 1}, {**job, "id": 2}]}
+
+    def site(request):
+        return httpx.Response(200, text="") if request.url.path == "/robots.txt" else httpx.Response(200, json=payload)
+
+    assert run(site, store, GREEN).added == 2
+    [only] = store.search(domain="physical_design", country="in")
+    assert only.description == "Innovus & CTS"
+
+
+def test_reclassify_applies_new_rules_without_fetching(store):
+    site = Site({"/job/1": "DFT Engineer"})
+    run(site, store)
+    from vlsi_jobs.classify import Classification
+
+    store.reclassify(lambda t, d: Classification("classified", "sta"), lambda t, d: (1, 2))
+    [job] = store.search()
+    assert (job.domain, job.experience_max) == ("sta", 2)
+    assert len(site.detail_calls) == 1
+
+
+def test_a_refusal_pauses_every_company_on_the_platform():
+    sent = []
+
+    def site(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        sent.append((time.monotonic(), request.url.host))
+        return httpx.Response(429 if len(sent) == 1 else 200, json={})
+
+    async def go():
+        transport = httpx.MockTransport(site)
+        async with PoliteClient(interval=0, cool_down=0.2, transport=transport) as client:
+            first = asyncio.create_task(client.json("https://intel.wd1.jobs.test/a"))
+            await asyncio.sleep(0.05)
+            await asyncio.gather(first, client.json("https://nvidia.wd5.jobs.test/a"))
+
+    asyncio.run(go())
+    assert len(sent) == 3
+    assert all(when - sent[0][0] >= 0.19 for when, _ in sent[1:])
+
+
+def test_companies_on_one_platform_share_a_pace():
+    assert _platform("https://intel.wd1.myworkdayjobs.com/x") == _platform("https://nvidia.wd5.myworkdayjobs.com/y")
+    assert _platform("https://api.ashbyhq.com/x") != _platform("https://boards-api.greenhouse.io/x")

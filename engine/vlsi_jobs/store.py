@@ -1,0 +1,152 @@
+"""Job storage. SQLite for local use; pass a Postgres URL to move without code changes."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from datetime import UTC, datetime
+from typing import Any
+
+import sqlalchemy as sa
+
+from .classify import Classification
+from .models import Posting
+
+metadata = sa.MetaData()
+
+jobs = sa.Table(
+    "jobs",
+    metadata,
+    sa.Column("id", sa.Integer, primary_key=True),
+    sa.Column("company_id", sa.String(64), nullable=False),
+    sa.Column("external_id", sa.String(512), nullable=False),
+    sa.Column("title", sa.String(512), nullable=False),
+    sa.Column("url", sa.Text, nullable=False),
+    sa.Column("location", sa.Text, nullable=False),
+    sa.Column("country", sa.String(2), index=True),
+    sa.Column("posted_on", sa.Date),
+    sa.Column("description", sa.Text, nullable=False),
+    sa.Column("experience_min", sa.Integer),
+    sa.Column("experience_max", sa.Integer),
+    sa.Column("status", sa.String(16), nullable=False),  # classified, unclear or not_vlsi
+    sa.Column("domain", sa.String(32), index=True),
+    sa.Column("secondary_domains", sa.JSON, nullable=False),
+    sa.Column("reasons", sa.JSON, nullable=False),
+    # Same company, title and text: one job advertised more than once.
+    sa.Column("fingerprint", sa.String(64), nullable=False, index=True),
+    sa.Column("first_seen", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("last_seen", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("closed_at", sa.DateTime(timezone=True)),
+    sa.UniqueConstraint("company_id", "external_id"),
+)
+
+
+def fingerprint(posting: Posting) -> str:
+    text = re.sub(r"\W+", " ", f"{posting.company_id} {posting.title} {posting.description}".lower())
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class Store:
+    def __init__(self, url: str = "sqlite:///jobs.db"):
+        self.engine = sa.create_engine(url)
+        metadata.create_all(self.engine)
+
+    def open_ids(self, company_id: str) -> dict[str, str]:
+        """external_id -> title for jobs not yet closed."""
+        query = sa.select(jobs.c.external_id, jobs.c.title).where(
+            jobs.c.company_id == company_id, jobs.c.closed_at.is_(None)
+        )
+        with self.engine.connect() as db:
+            return {row.external_id: row.title for row in db.execute(query)}
+
+    def save(self, posting: Posting, result: Classification, experience: tuple[int | None, int | None]) -> None:
+        now = datetime.now(UTC)
+        values: dict[str, Any] = {
+            "title": posting.title,
+            "url": posting.url,
+            "location": posting.location,
+            "country": posting.country,
+            "posted_on": posting.posted_on,
+            "description": posting.description,
+            "experience_min": experience[0],
+            "experience_max": experience[1],
+            "status": result.status,
+            "domain": result.domain,
+            "secondary_domains": result.secondary,
+            "reasons": result.reasons,
+            "fingerprint": fingerprint(posting),
+            "last_seen": now,
+            "closed_at": None,
+        }
+        key = (jobs.c.company_id == posting.company_id) & (jobs.c.external_id == posting.external_id)
+        with self.engine.begin() as db:
+            if not db.execute(sa.update(jobs).where(key).values(**values)).rowcount:
+                db.execute(
+                    sa.insert(jobs).values(
+                        company_id=posting.company_id, external_id=posting.external_id, first_seen=now, **values
+                    )
+                )
+
+    def touch(self, company_id: str, external_ids: list[str]) -> None:
+        self._update(company_id, external_ids, last_seen=datetime.now(UTC))
+
+    def close(self, company_id: str, external_ids: list[str]) -> None:
+        self._update(company_id, external_ids, closed_at=datetime.now(UTC))
+
+    def _update(self, company_id: str, external_ids: list[str], **values: Any) -> None:
+        with self.engine.begin() as db:
+            for start in range(0, len(external_ids), 500):
+                chunk = external_ids[start : start + 500]
+                db.execute(
+                    sa.update(jobs)
+                    .where(jobs.c.company_id == company_id, jobs.c.external_id.in_(chunk))
+                    .values(**values)
+                )
+
+    def reclassify(self, classify_job: Any, parse_experience: Any) -> int:
+        """Apply an edited knowledge base to stored jobs without fetching them again."""
+        with self.engine.begin() as db:
+            rows = db.execute(sa.select(jobs.c.id, jobs.c.title, jobs.c.description)).all()
+            for row in rows:
+                result = classify_job(row.title, row.description)
+                low, high = parse_experience(row.title, row.description)
+                db.execute(
+                    sa.update(jobs)
+                    .where(jobs.c.id == row.id)
+                    .values(
+                        status=result.status,
+                        domain=result.domain,
+                        secondary_domains=result.secondary,
+                        reasons=result.reasons,
+                        experience_min=low,
+                        experience_max=high,
+                    )
+                )
+        return len(rows)
+
+    def search(
+        self, *, domain: str | None = None, country: str | None = None, years: int | None = None, limit: int = 20
+    ) -> list[sa.Row]:
+        """Open jobs, newest first, with repeat adverts removed."""
+        newest = sa.select(sa.func.max(jobs.c.id)).where(jobs.c.closed_at.is_(None)).group_by(jobs.c.fingerprint)
+        query = sa.select(jobs).where(jobs.c.id.in_(newest), jobs.c.status == "classified")
+        if domain:
+            query = query.where(jobs.c.domain == domain)
+        if country:
+            query = query.where(jobs.c.country == country.upper())
+        if years is not None:
+            query = query.where(sa.or_(jobs.c.experience_min.is_(None), jobs.c.experience_min <= years))
+        query = query.order_by(jobs.c.posted_on.desc().nulls_last(), jobs.c.id.desc()).limit(limit)
+        with self.engine.connect() as db:
+            return list(db.execute(query))
+
+    def counts(self) -> list[sa.Row]:
+        india = sa.func.sum(sa.case((jobs.c.country == "IN", 1), else_=0)).label("india")
+        query = (
+            sa.select(jobs.c.status, jobs.c.domain, sa.func.count().label("total"), india)
+            .where(jobs.c.closed_at.is_(None))
+            .group_by(jobs.c.status, jobs.c.domain)
+            .order_by(sa.desc("total"))
+        )
+        with self.engine.connect() as db:
+            return list(db.execute(query))

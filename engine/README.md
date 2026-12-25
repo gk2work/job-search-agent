@@ -1,0 +1,54 @@
+# VLSI job engine
+
+Collects open jobs from chip companies' own career sites and sorts them into VLSI domains:
+RTL, verification, physical design, STA, DFT, analog, layout and more.
+
+This is phase 1 of the multi-user redesign. It does not read CVs or score matches yet, and it
+does not touch the existing app in `../app` and `../backend`.
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/).
+
+```bash
+cd engine
+uv sync
+uv run vlsi-jobs refresh                                # collect jobs
+uv run vlsi-jobs stats                                  # open jobs per domain
+uv run vlsi-jobs search --domain dft --country IN --years 3
+uv run vlsi-jobs companies                              # what is covered, and what is not
+```
+
+The first `refresh` is slow because it reads every job once. Later runs read only new jobs.
+To try it quickly, use `refresh --company tenstorrent`.
+
+## How it works
+
+1. **List.** Small job boards are read in full. Large ones are searched by VLSI term, and the
+   output says when a search was cut short.
+2. **Skip.** Titles that are clearly another profession are dropped before their page is fetched.
+3. **Classify.** A title that names a domain settles it. Otherwise the tools and tasks in the
+   description decide. If neither is convincing, the job is marked `unclear`, not guessed.
+4. **Store.** Jobs that have disappeared are closed. If a site is down, nothing is closed.
+
+## Teach it
+
+Edit `vlsi_jobs/data/taxonomy.yaml` to add a tool, job title or domain, then run
+`uv run vlsi-jobs reclassify`. Add a company in `vlsi_jobs/data/companies.yaml`.
+
+## Rules for collecting
+
+- Obey `robots.txt`, identify ourselves honestly, and slow down when asked.
+- If a site refuses automated clients, stop. Do not disguise the client.
+- No LinkedIn or Naukri scraping: their terms prohibit it.
+
+## Test it
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run python eval/evaluate.py test    # accuracy on hand-labelled jobs
+```
+
+`eval/labels.csv` holds the labels. Job descriptions belong to the employers, so they stay in
+local `snapshot-*.jsonl` files that git ignores.

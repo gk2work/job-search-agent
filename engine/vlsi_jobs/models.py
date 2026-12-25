@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+
+
+@dataclass(frozen=True)
+class Company:
+    id: str
+    name: str
+    platform: str
+    options: dict[str, str]
+
+
+@dataclass
+class Posting:
+    """One job as published by the employer."""
+
+    company_id: str
+    external_id: str
+    title: str
+    url: str
+    location: str = ""
+    country: str | None = None  # ISO 3166 two-letter code
+    posted_on: date | None = None
+    description: str = ""
+
+
+@dataclass
+class Listing:
+    postings: list[Posting]
+    # True when the whole board was read, so a job missing from it has closed.
+    complete: bool
+    # True when the listing already carries descriptions.
+    has_details: bool = False
+    warnings: list[str] = field(default_factory=list)

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.db
+.pytest_cache/
+.ruff_cache/
+# Full job descriptions belong to the employers, so only labels are committed
+eval/snapshot*.jsonl
