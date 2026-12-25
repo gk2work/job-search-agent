@@ -41,7 +41,7 @@ def _hits(terms: tuple[Term, ...], text: str) -> list[str]:
     return [t.label for t in terms if t.pattern.search(text)]
 
 
-def _title_domains(title: str, taxonomy: Taxonomy) -> dict[str, str]:
+def title_domains(title: str, taxonomy: Taxonomy) -> dict[str, str]:
     """Domains named in the title, with the longest phrase that names each."""
     matches = [
         (domain.id, m.start(), m.end(), m.group(0))
@@ -70,7 +70,7 @@ def is_plausible_title(title: str, taxonomy: Taxonomy | None = None) -> bool:
     taxonomy = taxonomy or load_taxonomy()
     if _hits(taxonomy.never, title):
         return False
-    return bool(_title_domains(title, taxonomy)) or not _hits(taxonomy.out_of_scope, title)
+    return bool(title_domains(title, taxonomy)) or not _hits(taxonomy.out_of_scope, title)
 
 
 def _text_points(domain: Domain, text: str) -> tuple[float, list[str]]:
@@ -86,7 +86,7 @@ def classify(title: str, description: str = "", taxonomy: Taxonomy | None = None
     if never:
         return Classification(NOT_VLSI, reasons=[f'title says "{never[0]}"'])
 
-    titled = _title_domains(title, taxonomy)
+    titled = title_domains(title, taxonomy)
     outside = _hits(taxonomy.out_of_scope, title)
     if outside and not titled:
         return Classification(NOT_VLSI, reasons=[f'title says "{outside[0]}"'])

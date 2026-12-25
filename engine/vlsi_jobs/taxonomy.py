@@ -89,6 +89,28 @@ def load_taxonomy() -> Taxonomy:
     )
 
 
+@dataclass(frozen=True)
+class SkillEntry:
+    name: str
+    group: str
+    terms: tuple[Term, ...]
+
+
+@lru_cache
+def load_skills() -> tuple[SkillEntry, ...]:
+    skills = []
+    for group, entries in _read("skills.yaml").items():
+        for entry in entries:
+            entry = {"name": entry} if isinstance(entry, str) else entry
+            if entry.get("exact_case"):
+                # "C" would otherwise match the "c" in ordinary text.
+                terms = tuple(Term(t[3:], re.compile(t[3:])) for t in entry["also"])
+            else:
+                terms = _terms([entry["name"], *entry.get("also", [])])
+            skills.append(SkillEntry(entry["name"], group, terms))
+    return tuple(skills)
+
+
 def load_companies() -> tuple[list[Company], list[dict[str, str]]]:
     raw = _read("companies.yaml")
     companies = [

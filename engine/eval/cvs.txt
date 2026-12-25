@@ -1,0 +1,418 @@
+# Made-up CVs for testing the CV reader. No real people.
+# === id | split | main domain | also fair | years of full-time work on 2026-12-25
+=== dev-dv | dev | design_verification | | 4.5
+Ananya R
+Senior Verification Engineer
+SUMMARY
+Verification engineer with 4+ years of experience in IP and SoC level verification.
+WORK EXPERIENCE
+Senior Verification Engineer, Northgate Semi, Bengaluru    Jul 2024 - Present
+- Built UVM environment from scratch for an AXI4 interconnect, closed functional and code coverage
+- Wrote sequences, scoreboard and SVA checkers; ran nightly regressions in Xcelium
+Verification Engineer, Bluepeak Technologies, Bengaluru    Jul 2022 - Jun 2024
+- Verified SPI and I2C controllers using SystemVerilog and UVM
+SKILLS
+SystemVerilog, UVM, SVA, Verilog, Python, Xcelium, VCS, Verdi, AMBA AXI/AHB
+EDUCATION
+B.E. Electronics and Communication, 2022
+=== dev-pd | dev | physical_design | sta | 6.5
+KARTHIK S
+Physical Design Engineer | Hyderabad
+Professional Experience
+Lead Physical Design Engineer - Orbis Silicon (06/2023 to till date)
+* Block level PnR of 5nm CPU sub-blocks, 1.8M instances, 2.4 GHz using Innovus
+* Floorplan, power plan, CTS, routing, timing closure and ECO generation
+Physical Design Engineer - Vantage Chips (06/2020 to 05/2023)
+* Netlist to GDSII for 7nm blocks in ICC2, DRC/LVS cleanup with Calibre
+* PrimeTime STA fixes for setup and hold
+Tools: Innovus, ICC2, PrimeTime, StarRC, Calibre, RedHawk
+Scripting: TCL, Perl
+Education: M.Tech VLSI Design 2020
+=== dev-dft | dev | dft | | 3.4
+Profile
+DFT engineer working on scan and memory BIST for networking ASICs.
+Employment History
+DFT Engineer
+Calyx Networks India, Chennai
+August 2023 – Present
+Inserted scan with compression using Tessent TestKompress, generated ATPG patterns for stuck-at and transition faults, reached 99.1% coverage. Simulated patterns with and without timing. MBIST insertion and repair.
+Education
+B.Tech ECE, 2023, CGPA 8.4
+Technical Skills
+Tessent, TetraMAX, Verilog, Tcl, JTAG 1149.1, 1500 wrappers
+=== dev-fresher-everything | dev | rtl_design | design_verification physical_design | 0
+Objective
+To obtain a challenging position in the VLSI industry.
+Education
+B.Tech in Electronics and Communication Engineering, 2026, 8.1 CGPA
+Technical Skills
+Verilog, SystemVerilog, UVM, Innovus, ICC2, PrimeTime, Tessent, Virtuoso, Calibre, Spectre, Vivado, C, Python
+Projects
+Design of 5-stage pipelined RISC-V processor
+Wrote synthesizable RTL in Verilog with hazard detection and forwarding, simulated in ModelSim, synthesised the design.
+Asynchronous FIFO
+RTL design of a dual clock FIFO with gray code pointers for clock domain crossing.
+Certifications
+VLSI SoC Design course, 2025
+=== dev-analog | dev | analog_design | | 8.5
+Curriculum Vitae
+Analog IC Design Engineer with experience in power management ICs.
+EXPERIENCE
+Staff Analog Design Engineer, Riverstone Microelectronics, Jul 2021 - present
+Designed bandgap references, LDOs and buck converter control loops in 180nm BCD. Ran corner and Monte Carlo simulations in Spectre, supervised layout.
+Analog Design Engineer, Kite Semiconductor, Jul 2018 - Jun 2021
+Designed op-amps, comparators, oscillators and a 10-bit SAR ADC. Supported silicon characterisation.
+EDUCATION
+MS (Research) Microelectronics 2018
+=== dev-layout | dev | analog_layout | | 5
+Mask / Custom Layout Engineer
+Total Experience: 5 years
+Current Role: Senior Layout Engineer, Fernhill Design Services, Noida (Jan 2022 - Present)
+Responsibilities:
+Layout of PLL, ADC, LDO and SerDes blocks in 7nm and 16nm FinFET using Virtuoso XL.
+Matching techniques - common centroid, interdigitation, shielding, latch-up and ESD guard rings.
+DRC, LVS, ERC and antenna clean up in Calibre.
+Qualification: Diploma in Electronics, 2021
+=== dev-software | dev | not_vlsi | | 5.5
+Full Stack Developer
+Work History
+Software Engineer II, Cloudmere, Pune, July 2023 - Present
+Built React and Node.js services on AWS, PostgreSQL, Kubernetes, CI/CD.
+Software Engineer, Tinderbox Apps, July 2021 - June 2023
+Java Spring Boot microservices, Kafka, REST APIs.
+Skills: JavaScript, TypeScript, React, Java, Docker, Terraform
+Education: B.Tech Computer Science 2021
+=== dev-fpga | dev | fpga | rtl_design | 3
+FPGA DEVELOPMENT ENGINEER
+Experience
+Radar Systems Pvt Ltd | FPGA Engineer | Dec 2023 – Present
+• VHDL design for a digital down converter on Xilinx UltraScale+, implemented in Vivado
+• Timing constraints, timing closure, ILA debug on board
+• Integrated DDR4 and PCIe DMA IPs on Zynq MPSoC
+Skills
+VHDL, Verilog, Vivado, Vitis, Quartus, MATLAB
+Education
+BE ECE 2023
+=== dev-postsi | dev | post_silicon | | 7
+Post-Silicon Validation Lead
+Career Summary
+7 years in silicon bring-up and validation of high speed interfaces.
+Experience
+Validation Lead, Stratum Devices, Bangalore: Jan 2020 to Present
+First silicon bring-up of PCIe Gen5 SoC, electrical characterisation of SerDes, eye diagrams, BER testing using oscilloscope, BERT and protocol analyser. Python automation of lab equipment. Root caused silicon bugs with the design team.
+Education
+B.E. ECE 2019
+=== dev-embedded | dev | not_vlsi | | 4
+Embedded Firmware Engineer
+Experience
+Firmware Engineer, Halo Devices, Dec 2022 - Present
+Developed C firmware for STM32 microcontrollers, FreeRTOS, UART, SPI, I2C drivers, BLE stack, and Linux device drivers.
+Skills
+C, C++, FreeRTOS, ARM Cortex-M, Yocto, Git
+Education
+B.Tech EEE 2022
+=== t-dv-1 | test | design_verification | | 2.4
+RAHUL M
+Bengaluru, India
+
+CAREER OBJECTIVE
+Seeking a role in functional verification where I can grow technically.
+
+PROFESSIONAL EXPERIENCE
+Pinecrest Semiconductors                                   Bengaluru
+Design Verification Engineer                               Aug 2024 – Present
+• Owner of verification for a DMA controller block
+• Developed test plan, UVM agents, virtual sequences and scoreboards
+• Debugged RTL failures with Verdi and filed 60+ bugs
+• Merged coverage and wrote exclusions for closure
+
+TECHNICAL SKILLS
+HVL: SystemVerilog    Methodology: UVM    Protocols: AXI, APB, UART
+EDA: VCS, Questa    Scripting: Python, Shell
+
+EDUCATION
+M.Tech VLSI, 2024 | B.Tech ECE, 2021
+=== t-dv-2 | test | design_verification | emulation | 11.5
+Principal Engineer – SoC Verification
+Synopsis: 11+ yrs in SoC verification for mobile and automotive chips. Led teams of up to 9.
+Work Experience
+Principal Engineer, Mosaic Silicon, Hyderabad, June 2021 to present
+SoC-level verification lead: testbench architecture, C-based tests on CPU, GLS, power-aware simulation with UPF, sign-off reviews. Coordinated Palladium runs with the emulation team.
+Senior Engineer, Lakeshore VLSI, Hyderabad, June 2018 to May 2021
+Subsystem verification of DDR controller, UVM, VIP integration, coverage driven verification.
+Engineer, Trident Chip Labs, June 2015 to May 2018
+OVM/UVM based block verification, SystemVerilog assertions.
+Academics: B.E 2015
+=== t-dv-3 | test | design_verification | | 0
+Education
+M.Tech, Microelectronics and VLSI Design    2024-2026    9.0/10
+B.Tech, ECE    2019-2023
+Internship
+Verification Intern, Quarry Semi (Jan 2026 - Jun 2026)
+Developed UVM testbench components for an APB timer, wrote covergroups and random tests, analysed regression failures.
+Academic Projects
+UVM verification of AHB to APB bridge
+Layered testbench for synchronous FIFO in SystemVerilog
+Skills
+SystemVerilog, UVM, Verilog, C, Python, QuestaSim
+=== t-formal-1 | test | formal_verification | design_verification | 5.4
+Formal Verification Engineer
+Experience
+Senior Engineer (Formal), Harrow Processors, Bangalore, Aug 2023 - Present
+Formal property verification of load-store unit and arbiters with JasperGold. Wrote SVA properties, assumptions and cover points, handled convergence using abstraction and bounded proofs. Deadlock detection. Sequential equivalence checking after clock gating.
+Engineer, Harrow Processors, Aug 2021 - Jul 2023
+Connectivity checks and control-path proofs, formal sign-off for interrupt controller.
+Tools: JasperGold, VC Formal
+Education: M.Tech 2021
+=== t-ams-1 | test | ams_verification | design_verification | 6
+AMS VERIFICATION ENGINEER
+Employment
+Dec 2020 - Present   Senior Engineer, Copperline Analog, Bengaluru
+ Mixed signal verification of PMIC and audio codec chips
+ Real number models in SystemVerilog (wreal, RNM) for LDO, DC-DC and ADC
+ Co-simulation with Spectre AMS Designer and Xcelium, UVM-AMS testbench
+ Verilog-AMS behavioural models checked against schematic
+Academic
+M.E. Applied Electronics - 2020
+=== t-emul-1 | test | emulation | design_verification | 4.4
+Emulation Engineer
+Work
+Aug 2022 – now: Emulation Engineer at Granite Compute, Hyderabad
+Brought up a multi-die SoC on ZeBu and Palladium Z2, compiled models, wrote transactors, debugged compile and runtime issues, supported firmware team booting Linux on the emulator. HAPS prototyping for the PCIe subsystem.
+Skills: ZeBu, Palladium, HAPS, SystemVerilog, C++, Tcl
+B.Tech ECE, 2022
+=== t-rtl-1 | test | rtl_design | | 7.5
+Senior ASIC Design Engineer
+Professional Summary
+Micro-architecture and RTL design engineer for networking and storage ASICs.
+Experience
+Senior Design Engineer | Willow Creek Semi, Pune | Jul 2022 – Present
+– Defined microarchitecture and wrote SystemVerilog RTL for packet scheduler and buffer manager
+– Lint, CDC, RDC clean with SpyGlass; synthesis with Design Compiler; worked with PD on timing
+Design Engineer | Emberline Tech, Pune | Jul 2019 – Jun 2022
+– RTL for NVMe queue logic and AXI bridges, block level low power design with clock gating
+Education
+B.Tech 2019
+=== t-rtl-2 | test | rtl_design | fpga | 0
+Fresher
+EDUCATION
+B.E. (ECE) 2022 - 2026
+PROJECTS
+1. UART with configurable baud rate - Verilog RTL, FSM based transmitter and receiver, tested on Basys-3 board
+2. AXI4-Lite slave register block - designed in SystemVerilog, lint clean
+3. 32-bit ALU and booth multiplier - Verilog coding, synthesis using Genus
+SKILLS
+Verilog HDL, digital electronics, FSM design, static timing basics, Linux, Python
+TRAINING
+RTL Design training, 6 months, Skillgate VLSI Institute
+=== t-arch-1 | test | architecture | rtl_design | 9.4
+CPU Performance Architect
+Experience
+Staff Performance Architect, Zephyr Computing, Bengaluru (Aug 2021 – Present)
+Own the cycle-accurate C++ performance model of an out-of-order RISC-V core. Studied branch prediction, prefetchers and cache hierarchy with SPEC CPU and server workloads. Correlated model to RTL within 3%.
+Performance Modelling Engineer, Zephyr Computing (Aug 2017 – Jul 2021)
+gem5 based design space exploration for interconnect and memory subsystem.
+Education
+PhD coursework, M.S. Computer Architecture, 2017
+Skills: C++, gem5, Python, SystemC
+=== t-fpga-1 | test | fpga | rtl_design | 10
+Lead Engineer, FPGA
+Career history
+Dec 2019 – Present, Lead FPGA Engineer, Skyline Defence Electronics, Hyderabad
+FPGA architecture for software defined radio, VHDL coding, Vivado implementation on Kintex and Versal, high speed GTY transceivers, board bring-up with hardware team.
+Dec 2016 – Nov 2019, FPGA Engineer, Meridian Instruments
+Altera Cyclone designs in Quartus, NIOS II, Signal Tap debugging.
+Education: B.Tech ECE 2016
+=== t-pd-1 | test | physical_design | | 1.4
+Physical Design Engineer
+EXPERIENCE SUMMARY
+1.4 years as PD engineer on 12nm and 6nm blocks
+WORK EXPERIENCE
+PD Engineer, Saffron Semi Services, Bengaluru           Aug 2025 – Till Date
+Responsible for floorplanning, placement, CTS and routing of blocks with 900K instances
+Macro placement, congestion analysis, fixing DRVs, setup and hold violations
+Implemented functional ECOs with Conformal
+TOOLS
+Fusion Compiler, Innovus, PrimeTime
+EDUCATION
+B.Tech ECE, 2024
+Advanced diploma in physical design, 2025
+=== t-pd-2 | test | physical_design | | 13.5
+Manager, Physical Implementation
+Leading an 18 member back-end team delivering RTL2GDS for AI accelerators.
+Employment
+Senior Manager, Larkspur AI, Bengaluru; July 2020 - Present
+Full-chip floorplan, partitioning, hierarchical APR, tapeouts in 5nm and 3nm, vendor management
+Technical Lead, Banyan Semiconductors; July 2013 - June 2020
+Block and top level place and route, clock tree, timing and physical sign-off of 28nm to 7nm SoCs
+Degree: B.Tech 2013
+=== t-pd-3 | test | physical_design | sta | 0
+Aspiring Physical Design Engineer
+Education: M.Tech VLSI & Embedded Systems (2024 - 2026)
+Project Work
+RTL to GDSII of a RISC-V core using OpenLane and SkyWater 130nm: floorplan, placement, CTS, routing, DRC fixes
+Block level PnR of a 45nm design in Innovus; analysed congestion and timing reports
+Internship (Jan 2026 – May 2026), Tidewater Silicon: assisted in floorplan trials and timing ECOs
+Skills: Innovus, Tempus, OpenROAD, Tcl, Verilog, SystemVerilog basics
+=== t-sta-1 | test | sta | physical_design | 6.5
+STA Engineer
+Work Experience
+Timing Lead - Juniper Ridge Chips - Bengaluru - Jul 2022 to Present
+Full chip static timing analysis in PrimeTime, SDC constraints development, MCMM sign-off across 40 corners, timing ECO generation, POCV and SI analysis, IO budgeting for blocks.
+STA Engineer - Coral Semi - Jul 2020 to Jun 2022
+Constraint validation with GCA, setup/hold closure, timing model (ETM) generation
+Education - M.Tech 2020
+=== t-pv-1 | test | physical_verification | physical_design analog_layout | 5.4
+Physical Verification Engineer
+Experience
+Aug 2021 - Present: PV Engineer, Granary Silicon, Hyderabad
+Full chip DRC, LVS, ERC, antenna, density and DFM sign-off at 5nm with Calibre and ICV
+Dummy fill, PERC ESD and latch-up checks, waiver reviews with foundry, tapeout streaming
+Debugged block level LVS shorts and opens for PnR teams, wrote SVRF utilities
+Education: B.Tech 2021
+=== t-power-1 | test | power_integrity | physical_design | 4.5
+POWER INTEGRITY / EMIR ENGINEER
+Experience
+EMIR Engineer, Windmere Semi, Bangalore. Jul 2022 – Present
+Static and dynamic IR drop analysis, power and signal EM sign-off with RedHawk-SC for 4nm SoC
+Power grid design review, package model co-simulation, bump current checks, decap optimisation
+Power estimation with PrimePower from RTL and gate activity
+Education
+M.Tech Power Electronics 2022
+=== t-dft-1 | test | dft | | 9.5
+Technical Lead – Design For Testability
+Experience details
+1. Technical Lead, Oakfield ASIC Services, Bangalore (July 2021 – Present)
+   DFT architecture for automotive SoC, hierarchical scan, LBIST for ISO26262, streaming scan network, ATPG and pattern retargeting
+2. DFT Engineer, Delta Bay Semi (July 2017 – June 2021)
+   Scan stitching, MBIST, boundary scan, gate level pattern simulation, ATE pattern bring-up support
+Tools: Tessent Shell, Modus, DFT Compiler, SpyGlass DFT
+Education: B.E. ECE 2017
+=== t-dft-2 | test | dft | | 0
+VLSI Trainee
+Education
+B.Tech ECE 2025
+Training
+DFT course at Chipway Academy, Bangalore, Aug 2025 – Feb 2026: scan insertion, ATPG, fault models, MBIST, JTAG
+Projects
+Scan insertion and ATPG on a 50K gate design with Tessent; coverage improved from 94% to 98.6% by analysing AU and UC faults
+MBIST insertion for SRAMs with March C- algorithm
+Skills
+Verilog, Tessent Scan, FastScan, Linux, Tcl, UVM basics, STA basics
+=== t-postsi-1 | test | post_silicon | | 3.4
+Silicon Validation Engineer
+Experience
+Silicon Validation Engineer, Beacon Semi, Bengaluru, August 2023 - Present
+Post silicon functional validation of DDR5 memory controller. Bench bring-up on evaluation boards, wrote Python and C test content, shmoo across voltage and temperature, debugged failures using logic analyser and JTAG (Lauterbach).
+Skills
+Python, C, oscilloscopes, logic analyser, DDR, I3C, Trace32
+Education
+B.Tech 2023
+=== t-test-1 | test | test_product | | 7.5
+Product & Test Engineer
+Professional experience
+Senior Test Engineer, Sandstone Semi India, Bangalore — Jul 2021 to date
+Developed ATE test programs on Advantest V93000 for mixed signal SoCs, wafer sort and final test, load board and probe card design
+Test time reduction, multi-site, yield analysis, Cpk and GR&R, transfer to OSAT in Malaysia
+Test Engineer, Cobalt Devices, Jul 2019 — Jun 2021
+Teradyne J750 and UltraFLEX programs, datalog analysis, RMA support
+Education
+B.E. Instrumentation, 2019
+=== t-analog-1 | test | analog_design | | 4.4
+Analog Design Engineer
+Work Experience
+Analog Design Engineer, Tern Microsystems, Bengaluru, Aug 2022 – Present
+High-speed SerDes receiver front end: CTLE, VGA and DFE summer in 5nm FinFET
+Charge pump PLL and VCO design, phase noise simulations, post-layout extraction, EM/IR and ageing checks
+Academic Projects
+Two-stage op-amp with 80 dB gain, 65nm; low-dropout regulator
+Education
+M.Tech IC Design 2022
+Tools
+Cadence Virtuoso, Spectre, ADE-XL, HSPICE, MATLAB
+=== t-analog-2 | test | analog_design | | 12.5
+RF IC Designer
+Career
+Principal RF Design Engineer, Ionwave Technologies, Jul 2019 - Present: 28 GHz phased array front end, LNA, PA and mixer in 22nm FDSOI, EM simulation with EMX, tape-out and lab measurements
+RF Design Engineer, Pebble Wireless, Jul 2014 - Jun 2019: BLE and Wi-Fi transceiver blocks, LC VCO, frequency synthesiser
+Education
+MS EE 2014
+=== t-layout-1 | test | analog_layout | | 2.5
+Layout Design Engineer
+Professional Experience
+Layout Engineer | Amberley Design Services | Jul 2024 - Present | Bengaluru
+> Full custom layout of bandgap, op-amp, current mirrors and level shifters in TSMC 5nm
+> Device matching, dummy devices, shielding of sensitive nets, floor planning of analog top
+> LVS/DRC/ERC/ANT verification, EMIR fixes, parasitic reduction with design feedback
+Tools
+Virtuoso L/XL/EXL, Calibre, PVS
+Qualification
+B.Tech ECE 2023
+=== t-layout-2 | test | analog_layout | library_memory | 15
+Custom Layout Manager
+Over 15 years of experience in memory and IO layout
+Professional Background
+Manager – Layout, Thornbury Memory, Hyderabad: Dec 2016 – Present
+Leading 12 engineers in DRAM periphery and sense amplifier layout, pitched layout, tapeout quality checks
+Layout Engineer, Saltmarsh Semi: Dec 2011 – Nov 2016
+I/O pad ring, ESD structures, standard cell layout
+Education: Diploma in ECE 2011
+=== t-cad-1 | test | cad_eda | physical_design | 6.4
+CAD Engineer
+Experience
+Senior CAD Engineer, Foxglove Semi, Bengaluru, Aug 2023 - Present
+Own the RTL-to-GDS flow used by 200 engineers: flow automation in Tcl and Python, tool evaluation with Cadence and Synopsys, regression dashboards, LSF job management, PDK installation and qualification
+CAD Engineer, Foxglove Semi, Aug 2020 - Jul 2023
+Methodology scripts for synthesis and PnR, user support, licence management
+Education
+B.Tech 2020
+Skills
+Python, Tcl, Perl, SKILL, Make, Git, LSF
+=== t-lib-1 | test | library_memory | analog_design | 8.5
+Memory Design Engineer
+Experience
+Staff Engineer – SRAM Design, Cinder Semiconductor, Noida, Jul 2021 – Present
+6T and 8T SRAM compiler design, bitcell analysis, sense amplifier, self-timing path, read/write assist, margin analysis over PVT with Monte Carlo
+Design Engineer – Memory, Dovetail Technologies, Jul 2018 – Jun 2021
+Register file and ROM compilers, characterisation and liberty generation
+Education
+M.Tech 2018
+=== t-lib-2 | test | library_memory | | 3.5
+Library Characterization Engineer
+Work Experience
+Engineer, Standard Cell Library, Hazel Semi, Bengaluru, Jul 2023 – Present
+Characterised standard cells with Liberate and SiliconSmart, generated NLDM, CCS and LVF .lib models, compared with SPICE, QA of LEF, Verilog and CDL views, Python automation
+Education
+M.Sc. Electronics 2023
+=== t-switch-1 | test | design_verification | | 6.5
+Verification Engineer (moved from software testing)
+Experience
+Design Verification Engineer, Marigold Semi, Bangalore, Jul 2023 – Present
+UVM based verification of USB controller, sequences, functional coverage, SVA, regression triage
+Test Engineer, Webfold Solutions, Jul 2020 – Jun 2023
+Selenium automation, manual testing of web portals, JIRA
+Education
+B.Tech ECE 2020
+=== t-not-1 | test | not_vlsi | | 4.5
+Mechanical Design Engineer
+Experience
+Design Engineer, Brightforge Auto Components, Pune, Jul 2022 - Present
+CAD design of sheet metal and plastic parts in SolidWorks and CATIA, GD&T, tolerance analysis, vendor follow up
+Skills
+SolidWorks, CATIA, ANSYS, AutoCAD
+Education
+B.E. Mechanical 2022
+=== t-not-2 | test | not_vlsi | | 3.5
+Data Scientist
+Experience
+Data Scientist, Papertrail Analytics, Bengaluru, Jul 2023 - Present
+Built churn and demand forecasting models with Python, scikit-learn and PyTorch, SQL pipelines, A/B testing, model evaluation and verification of results with business teams
+Education
+M.Sc. Statistics 2023
+=== t-not-3 | test | not_vlsi | | 6
+PCB Design Engineer
+Experience
+Hardware Engineer, Lumen Boards, Bengaluru, Dec 2020 - Present
+Schematic capture and multilayer PCB layout in Altium and Allegro, DFM checks, BOM, EMI/EMC testing, power supply section design with buck regulators, board bring-up
+Education
+B.E. ECE 2020

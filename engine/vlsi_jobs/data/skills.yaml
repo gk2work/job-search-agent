@@ -1,0 +1,104 @@
+# Skills offered on the profile screen and looked for in CVs.
+# Each entry is a name, or a name with other ways of writing it.
+Languages:
+  - {name: SystemVerilog, also: [system verilog]}
+  - {name: Verilog, also: [verilog hdl]}
+  - VHDL
+  - {name: Tcl, also: [tcl/tk]}
+  - Python
+  - Perl
+  - {name: Shell scripting, also: [shell, bash, csh]}
+  - {name: C++, also: ["re:c\\+\\+"]}
+  - {name: C, also: ["re:(?<![\\w-])C(?![\\w+#/.&-])(?! based)"], exact_case: true}
+  - SystemC
+  - SKILL
+  - MATLAB
+Methods:
+  - UVM
+  - {name: SVA, also: [systemverilog assertions]}
+  - {name: Functional coverage, also: [coverage closure, covergroups, code coverage, coverage driven]}
+  - {name: Gate-level simulation, also: [gls]}
+  - {name: Formal property verification, also: [formal verification, formal proofs]}
+  - {name: Real number modelling, also: [real number models, real number modeling, rnm, wreal]}
+  - {name: RTL coding, also: [rtl design, rtl]}
+  - {name: Microarchitecture, also: [micro architecture]}
+  - {name: Lint, also: [linting]}
+  - {name: CDC, also: [clock domain crossing, rdc]}
+  - {name: Low power (UPF), also: [upf, cpf, power aware]}
+  - {name: Logic synthesis, also: [synthesis, synthesised, synthesized]}
+  - {name: Static timing analysis, also: [sta, timing closure]}
+  - {name: Timing constraints (SDC), also: [sdc, timing constraints]}
+  - {name: Floorplanning, also: [floorplan, floor planning, floor plan]}
+  - {name: Place and route, also: [pnr, "place & route", apr, placement]}
+  - {name: Clock tree synthesis, also: [cts, clock tree]}
+  - {name: ECO, also: [ecos]}
+  - {name: DRC/LVS, also: [drc, lvs]}
+  - {name: IR drop / EM, also: [ir drop, emir, em ir, em/ir, electromigration, dynamic ir]}
+  - {name: Scan insertion, also: [scan stitching, scan compression, hierarchical scan, inserted scan]}
+  - ATPG
+  - {name: MBIST, also: [memory bist]}
+  - LBIST
+  - {name: JTAG / boundary scan, also: [jtag, boundary scan, ijtag]}
+  - {name: Silicon bring-up, also: [bring up]}
+  - {name: Lab equipment, also: [oscilloscope, oscilloscopes, logic analyser, logic analyzer, spectrum analyser, spectrum analyzer, bert]}
+  - {name: ATE test programs, also: [ate, test programs, test program]}
+  - {name: Yield analysis, also: [yield]}
+  - {name: Device matching, also: [matching techniques, common centroid, interdigitation]}
+  - {name: Library characterisation, also: [library characterization, characterised standard cells, liberty]}
+Blocks and protocols:
+  - {name: AMBA (AXI/AHB/APB), also: [amba, axi, axi4, axi4 lite, ahb, apb]}
+  - {name: PCIe, also: [pci express, pcie gen4, pcie gen5]}
+  - {name: DDR/LPDDR, also: [ddr, ddr4, ddr5, lpddr, lpddr5, hbm]}
+  - USB
+  - Ethernet
+  - {name: CXL/UCIe, also: [cxl, ucie]}
+  - {name: SPI/I2C/UART, also: [spi, i2c, i3c, uart]}
+  - {name: RISC-V, also: [risc v, riscv]}
+  - {name: SerDes, also: [ctle, dfe]}
+  - {name: PLL, also: [plls, vco]}
+  - {name: ADC/DAC, also: [adc, adcs, dac, data converters]}
+  - {name: LDO / DC-DC, also: [ldo, ldos, dc dc, buck converter, bandgap]}
+  - {name: SRAM / memories, also: [sram, srams, register file, bitcell]}
+Tools:
+  - {name: VCS, also: [vcs mx]}
+  - {name: Xcelium, also: [incisive, ncsim]}
+  - {name: Questa, also: [questasim, modelsim]}
+  - Verdi
+  - {name: JasperGold, also: [jasper]}
+  - VC Formal
+  - {name: SpyGlass, also: [spy glass]}
+  - {name: Design Compiler, also: [dc compiler]}
+  - Genus
+  - Fusion Compiler
+  - Innovus
+  - {name: ICC2, also: [icc ii, ic compiler ii]}
+  - {name: OpenLane / OpenROAD, also: [openlane, openroad]}
+  - {name: PrimeTime, also: [prime time]}
+  - Tempus
+  - StarRC
+  - Quantus
+  - Calibre
+  - {name: IC Validator, also: [icv]}
+  - {name: Pegasus, also: [pvs]}
+  - {name: RedHawk, also: [redhawk sc]}
+  - Voltus
+  - PrimePower
+  - {name: Tessent, also: [testkompress, fastscan]}
+  - {name: TestMAX, also: [tetramax, dft compiler, dftmax]}
+  - Modus
+  - {name: Virtuoso, also: [virtuoso xl, virtuoso l]}
+  - Custom Compiler
+  - Spectre
+  - HSPICE
+  - {name: Palladium, also: [palladium z1, palladium z2]}
+  - ZeBu
+  - Veloce
+  - HAPS
+  - Protium
+  - Vivado
+  - Quartus
+  - Liberate
+  - SiliconSmart
+  - {name: V93000, also: [93k, v93k]}
+  - UltraFLEX
+  - J750
