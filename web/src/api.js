@@ -17,9 +17,9 @@ export const getOptions = () => request('/api/options')
 
 export const readCv = (file) => request('/api/cv', { method: 'POST', body: file })
 
-export const findJobs = ({ domains, years, cities }) =>
+export const findJobs = ({ domains, years, cities, skills }) =>
   request('/api/jobs', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ domains, years, cities }),
+    body: JSON.stringify({ domains, years, cities, skills }),
   })

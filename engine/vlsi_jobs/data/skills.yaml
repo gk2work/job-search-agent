@@ -11,7 +11,7 @@ Languages:
   - {name: C++, also: ["re:c\\+\\+"]}
   - {name: C, also: ["re:(?<![\\w-])C(?![\\w+#/.&-])(?! based)"], exact_case: true}
   - SystemC
-  - SKILL
+  - {name: SKILL, also: ["re:(?<!\\w)SKILL(?!\\w)(?!S)"], exact_case: true}
   - MATLAB
 Methods:
   - UVM
@@ -42,7 +42,7 @@ Methods:
   - {name: Silicon bring-up, also: [bring up]}
   - {name: Lab equipment, also: [oscilloscope, oscilloscopes, logic analyser, logic analyzer, spectrum analyser, spectrum analyzer, bert]}
   - {name: ATE test programs, also: [ate, test programs, test program]}
-  - {name: Yield analysis, also: [yield]}
+  - {name: Yield analysis, also: [yield improvement, yield enhancement, yield learning, yield ramp, low yield]}
   - {name: Device matching, also: [matching techniques, common centroid, interdigitation]}
   - {name: Library characterisation, also: [library characterization, characterised standard cells, liberty]}
 Blocks and protocols:
@@ -56,8 +56,9 @@ Blocks and protocols:
   - {name: RISC-V, also: [risc v, riscv]}
   - {name: SerDes, also: [ctle, dfe]}
   - {name: PLL, also: [plls, vco]}
+  - {name: RF circuits, also: [rfic, rf ic, rf front end, lna, low noise amplifier, mmwave, rf transceiver, rf design]}
   - {name: ADC/DAC, also: [adc, adcs, dac, data converters]}
-  - {name: LDO / DC-DC, also: [ldo, ldos, dc dc, buck converter, bandgap]}
+  - {name: LDO / DC-DC, also: [ldo, ldos, dc dc, buck converter, buck, power converters, bandgap]}
   - {name: SRAM / memories, also: [sram, srams, register file, bitcell]}
 Tools:
   - {name: VCS, also: [vcs mx]}

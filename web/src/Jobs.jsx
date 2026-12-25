@@ -3,9 +3,60 @@ import { findJobs } from './api'
 
 const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
-function experience({ experience_min: low, experience_max: high }) {
-  if (low == null) return 'Experience not stated'
-  return high ? `${low}–${high} years` : `${low}+ years`
+const BANDS = { strong: 'Strong match', good: 'Good match', partial: 'Partial match' }
+
+function Skills({ label, names }) {
+  if (names.length === 0) return null
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{names.join(', ')}</dd>
+    </div>
+  )
+}
+
+function Job({ job }) {
+  return (
+    <li>
+      <p className={`fit ${job.band}`}>
+        {BANDS[job.band]} <span>{job.score} out of 100</span>
+      </p>
+      <h2>
+        {job.url ? (
+          <a href={job.url} target="_blank" rel="noopener noreferrer">
+            {job.title}
+          </a>
+        ) : (
+          job.title
+        )}
+      </h2>
+      <p className="facts">
+        <strong>{job.company}</strong>
+        <span>{job.cities.join(', ') || job.location}</span>
+        <span>{job.domain}</span>
+        {job.posted_on && <span>Posted {day.format(new Date(job.posted_on))}</span>}
+      </p>
+      <dl>
+        <div>
+          <dt>Experience</dt>
+          <dd>{job.experience}</dd>
+        </div>
+        <Skills label="You have" names={job.has} />
+        <Skills label="Similar tools" names={job.similar} />
+        <Skills label="Not in your profile" names={job.missing} />
+      </dl>
+      {job.more.length > 0 && (
+        <p className="facts">
+          Also advertised as:
+          {job.more.map((url, i) => (
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+              advert {i + 2}
+            </a>
+          ))}
+        </p>
+      )}
+    </li>
+  )
 }
 
 export default function Jobs({ options, profile, onEdit, onForget }) {
@@ -53,33 +104,25 @@ export default function Jobs({ options, profile, onEdit, onForget }) {
       {result?.total > 0 && (
         <>
           <p className="quiet">
-            Newest first.
-            {result.jobs.length < result.total && ` Showing the first ${result.jobs.length}.`} These aren’t
-            ranked by fit yet. Where a job doesn’t state its experience, check that the level suits you.
+            Best match first, scored on domain, skills, experience and how new the advert is.
+            {result.jobs.length < result.total && ` Showing the first ${result.jobs.length}.`} The score is a
+            guide to what to read first, not your chance of being hired.
           </p>
+          {profile.skills.length === 0 && (
+            <p className="message warn">Your profile has no skills. Add some to get a more useful order.</p>
+          )}
           <ul className="jobs">
             {result.jobs.map((job, i) => (
-              <li key={job.url ?? i}>
-                <h2>
-                  {job.url ? (
-                    <a href={job.url} target="_blank" rel="noopener noreferrer">
-                      {job.title}
-                    </a>
-                  ) : (
-                    job.title
-                  )}
-                </h2>
-                <p>
-                  <strong>{job.company}</strong>
-                  <span>{job.cities.join(', ') || job.location}</span>
-                  <span>{experience(job)}</span>
-                  <span>{job.domain}</span>
-                  {job.posted_on && <span>Posted {day.format(new Date(job.posted_on))}</span>}
-                </p>
-              </li>
+              <Job key={job.url ?? i} job={job} />
             ))}
           </ul>
         </>
+      )}
+      {result?.left_out > 0 && (
+        <p className="quiet">
+          {result.left_out} more {result.left_out === 1 ? 'job was' : 'jobs were'} left out for asking for much
+          more or much less experience than you have.
+        </p>
       )}
     </section>
   )

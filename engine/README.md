@@ -3,9 +3,8 @@
 Collects open jobs from chip companies' own career sites and sorts them into VLSI domains:
 RTL, verification, physical design, STA, DFT, analog, layout and more.
 
-It also reads a CV, drafts a profile from it and lists open jobs in the person's domains. Jobs are
-not scored or ranked yet. The website is in `../web`; the older app in `../app` and `../backend`
-is separate.
+It also reads a CV, drafts a profile from it and ranks open jobs against that profile, with the
+reasons. The website is in `../web`; the older app in `../app` and `../backend` is separate.
 
 ## Run it
 
@@ -50,6 +49,22 @@ It has no accounts or limits on repeated uploads yet, so do not put it on the pu
 
 `vlsi_jobs/data/skills.yaml` lists the skills it knows.
 
+## Ranking jobs
+
+`vlsi_jobs/match.py` scores each job out of 100 with plain arithmetic:
+
+| Part | Points | Meaning |
+| --- | --- | --- |
+| Domain | 40 | the job is mainly in a chosen domain; 24 if that is only its second domain |
+| Skills | 35 | share of the skills named in the advert that the person has; a similar tool counts 0.7 |
+| Experience | 20 | how close their years are to what the job asks |
+| Freshness | 5 | newer adverts first |
+
+A gap in experience also caps the total, so matching skills cannot push a job that is far too senior
+to the top. Jobs with a very large gap are left out, and the page says how many. If an advert states
+no years, the level in its title is used ("Senior", "Staff"); if there is no level either, the job is
+never called a strong match. 80 and over is strong, 65 and over is good, the rest partial.
+
 ## How it works
 
 1. **List.** On sites with a public sitemap, jobs in India are read; add `--worldwide` for the
@@ -74,10 +89,34 @@ right every time. Two of the 93 files had the wrong years of experience at first
 then fixed, so those CVs are no longer an untouched test for years. Claude wrote the CVs, and they
 are tidier than real ones, so expect lower accuracy until real CVs have been tried.
 
+The ranking was marked blind: each made-up profile's top 10 was shuffled with the 10 newest jobs in
+the same domains and experience range, then every job marked "apply", "maybe" or "no".
+
+| | Ranking: apply | Apply or maybe | Newest first: apply | Apply or maybe |
+| --- | --- | --- | --- | --- |
+| Round 1, 8 profiles | 55% of 80 | 86% | 29% of 79 | 54% |
+| Round 2, 8 other profiles | 37% of 67 | 72% | 32% of 53 | 64% |
+
+Mistakes seen in round 1 were fixed before round 2, and a few more after it, so the current version
+has not been measured. In round 2, "apply" was marked on 64% of strong matches, 46% of good and 10%
+of partial ones. Two freshers got nothing worth applying to from either list, because few openings
+at these companies suit freshers. **Claude did the marking, not engineers.** The marks are in
+`eval/reviews`.
+
+To have an engineer check it with their own CV:
+
+```bash
+uv run python eval/review.py make --cv their-cv.pdf --name asha
+# they fill in the mark column of eval/reviews/asha.csv: 2 apply, 1 maybe, 0 no
+uv run python eval/review.py score
+```
+
+These sheets stay out of git, because the key beside each one lists the person's skills and years.
+
 ## Teach it
 
-Edit `vlsi_jobs/data/taxonomy.yaml` to add a tool, job title or domain, then run
-`uv run vlsi-jobs reclassify`. Add a company in `vlsi_jobs/data/companies.yaml`.
+Edit `vlsi_jobs/data/taxonomy.yaml` to add a tool, job title or domain, or `skills.yaml` to add a
+skill, then run `uv run vlsi-jobs reclassify` (about half a minute). Add a company in `vlsi_jobs/data/companies.yaml`.
 
 ## Rules for collecting
 

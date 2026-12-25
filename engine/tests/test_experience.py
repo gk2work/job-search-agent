@@ -19,10 +19,31 @@ from vlsi_jobs.experience import parse_experience
         ("Get 2 years of paid leave", (None, None)),
         ("In your first year with us", (None, None)),
         ("", (None, None)),
+        ("5 to 8-year experience in custom layout", (5, 8)),
+        ("Requires a 4-year degree in electronics", (None, None)),
+        ("Years of experience: 5-10", (5, 10)),
+        ("Years of experience : 3 to 7 years", (3, 7)),
+        ("Years of experience : 2 – 5years", (2, 5)),
     ],
 )
 def test_descriptions(text, expected):
     assert parse_experience("Engineer", text) == expected
+
+
+STANDARD = "Bachelor's degree in Engineering and 4+ years of Hardware Engineering or related work experience."
+
+
+@pytest.mark.parametrize(
+    ("own", "expected"),
+    [
+        ("7+ years of experience in STA/Timing", (7, None)),
+        ("3 to 15 years of experience in RTL design", (4, 15)),
+        ("2+ years of experience with Python", (4, None)),
+        ("Strong timing skills", (4, None)),
+    ],
+)
+def test_a_standard_minimum_gives_way_to_the_jobs_own_figure(own, expected):
+    assert parse_experience("Engineer", f"{STANDARD}\n{own}") == expected
 
 
 def test_new_graduate_title_without_stated_years():

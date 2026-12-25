@@ -8,3 +8,8 @@ eval/snapshot*.jsonl
 
 # The hand-made labels are part of the project (the repository ignores other CSV files)
 !eval/labels.csv
+
+# People's review sheets describe them, so only the ones made from made-up CVs are committed
+eval/reviews/*
+!eval/reviews/claude-*/
+!eval/reviews/claude-*/*.csv

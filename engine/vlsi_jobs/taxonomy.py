@@ -16,6 +16,11 @@ from .models import Company
 class Term:
     label: str
     pattern: re.Pattern[str]
+    first_word: str = ""  # lower case; empty for regular expressions
+
+    def found_in(self, text: str, lowered: str) -> bool:
+        """`lowered` is text.lower(). Looking for the first word is far quicker than the pattern."""
+        return self.first_word in lowered and self.pattern.search(text) is not None
 
 
 @dataclass(frozen=True)
@@ -48,7 +53,7 @@ def compile_term(term: str) -> Term:
     if term.startswith("re:"):
         return Term(term[3:], re.compile(term[3:], re.IGNORECASE))
     body = re.escape(term).replace(r"\ ", r"[\s\-/]+")
-    return Term(term, re.compile(rf"(?<!\w){body}(?!\w)", re.IGNORECASE))
+    return Term(term, re.compile(rf"(?<!\w){body}(?!\w)", re.IGNORECASE), term.split()[0].lower())
 
 
 def _terms(values: list) -> tuple[Term, ...]:

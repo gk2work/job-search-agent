@@ -73,6 +73,22 @@ def test_jobs_follow_the_confirmed_profile(client):
     }
 
 
+def test_jobs_come_ranked_with_reasons(client, store):
+    text = "Insert scan and run ATPG with Tessent."
+    for i, url in [("a", "https://jobs.test/a"), ("b", "https://jobs.test/b"), ("c", "javascript:alert(1)")]:
+        posting = Posting("arm", i, "DFT Engineer, Scan", url, f"Pune {i}, India", "IN", None, text + i)
+        store.save(posting, classify("DFT Engineer", text), (2, 5))
+    found = client.post("/api/jobs", json={"domains": ["dft"], "years": 3, "skills": ["Tessent"]}).json()
+    scores = [j["score"] for j in found["jobs"]]
+    assert scores == sorted(scores, reverse=True)
+    assert found["left_out"] == 1  # the 8+ years job
+    [scan] = [j for j in found["jobs"] if j["title"] == "DFT Engineer, Scan"]
+    assert "Tessent" in scan["has"] and "ATPG" in scan["missing"]
+    links = [scan["url"], *scan["more"]]
+    assert len([link for link in links if link]) == 2
+    assert not any(link and link.startswith("javascript") for link in links)
+
+
 @pytest.mark.parametrize(
     "search",
     [
@@ -80,6 +96,7 @@ def test_jobs_follow_the_confirmed_profile(client):
         {"domains": ["plumbing"], "years": 1},
         {"domains": ["dft"], "years": -1},
         {"domains": ["dft"], "years": 1, "cities": ["Atlantis"]},
+        {"domains": ["dft"], "years": 1, "skills": ["juggling"]},
     ],
 )
 def test_bad_searches_are_refused(client, search):

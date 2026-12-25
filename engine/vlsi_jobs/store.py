@@ -10,6 +10,7 @@ from typing import Any
 import sqlalchemy as sa
 
 from .classify import Classification
+from .match import job_skills
 from .models import Posting
 
 metadata = sa.MetaData()
@@ -32,6 +33,7 @@ jobs = sa.Table(
     sa.Column("domain", sa.String(32), index=True),
     sa.Column("secondary_domains", sa.JSON, nullable=False),
     sa.Column("reasons", sa.JSON, nullable=False),
+    sa.Column("skills", sa.JSON),  # named in the advert; see data/skills.yaml
     # Same company, title and text: one job advertised more than once.
     sa.Column("fingerprint", sa.String(64), nullable=False, index=True),
     sa.Column("first_seen", sa.DateTime(timezone=True), nullable=False),
@@ -50,6 +52,10 @@ class Store:
     def __init__(self, url: str = "sqlite:///jobs.db"):
         self.engine = sa.create_engine(url)
         metadata.create_all(self.engine)
+        # Databases made before skills were stored; `reclassify` fills the new column.
+        if "skills" not in {c["name"] for c in sa.inspect(self.engine).get_columns("jobs")}:
+            with self.engine.begin() as db:
+                db.execute(sa.text("ALTER TABLE jobs ADD COLUMN skills JSON"))
 
     def open_titles(self, company_id: str, country: str | None = None) -> dict[str, str]:
         """external_id -> title for jobs not yet closed."""
@@ -78,6 +84,7 @@ class Store:
             "domain": result.domain,
             "secondary_domains": result.secondary,
             "reasons": result.reasons,
+            "skills": list(job_skills(posting.description)),
             "fingerprint": fingerprint(posting),
             "last_seen": now,
             "closed_at": None,
@@ -112,23 +119,29 @@ class Store:
 
     def reclassify(self, classify_job: Any, parse_experience: Any) -> int:
         """Apply an edited knowledge base to stored jobs without fetching them again."""
-        with self.engine.begin() as db:
+        with self.engine.connect() as db:
             rows = db.execute(sa.select(jobs.c.id, jobs.c.title, jobs.c.description)).all()
-            for row in rows:
-                result = classify_job(row.title, row.description)
-                low, high = parse_experience(row.title, row.description)
-                db.execute(
-                    sa.update(jobs)
-                    .where(jobs.c.id == row.id)
-                    .values(
-                        status=result.status,
-                        domain=result.domain,
-                        secondary_domains=result.secondary,
-                        reasons=result.reasons,
-                        experience_min=low,
-                        experience_max=high,
-                    )
-                )
+        # Worked out before writing, so the database is locked only for a moment.
+        changes = []
+        for row in rows:
+            result = classify_job(row.title, row.description)
+            low, high = parse_experience(row.title, row.description)
+            changes.append(
+                {
+                    "job": row.id,
+                    "status": result.status,
+                    "domain": result.domain,
+                    "secondary_domains": result.secondary,
+                    "reasons": result.reasons,
+                    "skills": list(job_skills(row.description)),
+                    "experience_min": low,
+                    "experience_max": high,
+                }
+            )
+        if changes:
+            columns = {name: sa.bindparam(name) for name in changes[0] if name != "job"}
+            with self.engine.begin() as db:
+                db.execute(sa.update(jobs).where(jobs.c.id == sa.bindparam("job")).values(**columns), changes)
         return len(rows)
 
     def search(

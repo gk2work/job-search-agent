@@ -7,6 +7,7 @@
   --line: light-dark(#ccd6df, #2e3c49);
   --accent: light-dark(#0f5ea8, #7cbcf5);
   --on-accent: light-dark(#ffffff, #0b1a28);
+  --good: light-dark(#1f7a45, #6fc792);
   --bad: light-dark(#b3261e, #ff9d94);
   --warn-bg: light-dark(#fdf1d3, #3a2f12);
   --bad-bg: light-dark(#fde8e6, #411d1a);
@@ -309,7 +310,45 @@ cite {
 .jobs a {
   color: var(--accent);
 }
-.jobs p {
+.fit {
+  margin: 0 0 2px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--soft);
+}
+.fit.strong {
+  color: var(--good);
+}
+.fit.good {
+  color: var(--accent);
+}
+.fit span {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.jobs dl {
+  margin: 8px 0 4px;
+  font-size: 0.94rem;
+}
+.jobs dl > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0 14px;
+}
+.jobs dt {
+  color: var(--soft);
+}
+.jobs dd {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .jobs dl > div {
+    display: block;
+    margin-bottom: 6px;
+  }
+}
+.facts {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 18px;

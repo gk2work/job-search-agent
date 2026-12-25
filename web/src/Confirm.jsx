@@ -172,7 +172,7 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
       <fieldset>
         <legend>Skills</legend>
         <p className="help">
-          Not used to filter jobs yet; they’ll help rank them later. Select a skill to remove it.
+          Jobs that ask for these are listed higher. Select a skill to remove it.
         </p>
         <div className="chips">
           {form.skills.map((skill) => (

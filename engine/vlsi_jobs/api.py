@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from .cv.profile import build_profile
 from .cv.read import MAX_BYTES, UnreadableCV, read_cv
+from .match import Match, merge_repeats, rank
 from .places import CITIES, find_cities
 from .store import Store
 from .taxonomy import load_companies, load_skills, load_taxonomy
@@ -27,6 +29,7 @@ class Search(BaseModel):
     domains: list[str] = Field(min_length=1, max_length=5)
     years: float = Field(ge=0, le=45)
     cities: list[str] = Field(default=[], max_length=len(CITIES))  # none means anywhere in India
+    skills: list[str] = Field(default=[], max_length=200)
 
 
 def draft_profile(data: bytes) -> dict:
@@ -35,6 +38,11 @@ def draft_profile(data: bytes) -> dict:
         return build_profile(read_cv(data)).as_dict()
     except UnreadableCV as exc:
         return {"error": str(exc)}
+
+
+def safe_link(url: str) -> str | None:
+    """Employers' text is untrusted: only ordinary web links reach the page."""
+    return url if url.startswith("https://") else None
 
 
 async def _body(request: Request) -> bytes:
@@ -53,6 +61,7 @@ def create_app(store: Store) -> FastAPI:
     app = FastAPI(title="VLSI jobs", docs_url=None, redoc_url=None, openapi_url=None)
     readers = anyio.CapacityLimiter(READERS)
     taxonomy = load_taxonomy()
+    skill_names = {s.name for s in load_skills()}
     company_names = {c.id: c.name for c in load_companies()[0]}
 
     @app.middleware("http")
@@ -97,29 +106,43 @@ def create_app(store: Store) -> FastAPI:
 
     @app.post("/api/jobs")
     def jobs(search: Search) -> dict:
-        unknown = set(search.domains) - taxonomy.domains.keys() | set(search.cities) - CITIES.keys()
+        unknown = (
+            set(search.domains) - taxonomy.domains.keys()
+            | set(search.cities) - CITIES.keys()
+            | set(search.skills) - skill_names
+        )
         if unknown:
             raise HTTPException(422, f"Unknown choice: {', '.join(sorted(unknown))}")
-        rows = store.search(domains=search.domains, country="IN", years=search.years, limit=None)
-        found = []
-        for row in rows:
-            cities = find_cities(row.location)
-            if search.cities and not set(search.cities) & set(cities):
-                continue
-            found.append(
-                {
-                    "title": row.title,
-                    "company": company_names.get(row.company_id, row.company_id),
-                    "cities": cities,
-                    "location": row.location,
-                    "domain": taxonomy.domains[row.domain].name,
-                    "experience_min": row.experience_min,
-                    "experience_max": row.experience_max,
-                    "posted_on": row.posted_on.isoformat() if isinstance(row.posted_on, date) else None,
-                    "url": row.url if row.url.startswith("https://") else None,
-                }
-            )
-        return {"total": len(found), "jobs": found[:MAX_JOBS]}
+        wanted, places = set(search.domains), set(search.cities)
+        rows = [
+            row
+            for row in store.search(country="IN", limit=None)
+            if (row.domain in wanted or wanted & set(row.secondary_domains))
+            and (not places or places & set(find_cities(row.location)))
+        ]
+        ranked, left_out = rank(
+            rows, domains=wanted, skills=set(search.skills), years=search.years, today=date.today()
+        )
+        entries = merge_repeats(ranked)
+        return {
+            "total": len(entries),
+            "left_out": left_out,
+            "jobs": [entry(match, adverts) for match, adverts in entries[:MAX_JOBS]],
+        }
+
+    def entry(match: Match, adverts: list) -> dict:
+        row = adverts[0]
+        return {
+            "title": row.title,
+            "company": company_names.get(row.company_id, row.company_id),
+            "cities": list(dict.fromkeys(c for a in adverts for c in find_cities(a.location))),
+            "location": row.location,
+            "domain": taxonomy.domains[row.domain].name,
+            "posted_on": row.posted_on.isoformat() if row.posted_on else None,
+            "url": safe_link(row.url),
+            "more": [link for a in adverts[1:] if (link := safe_link(a.url))],
+            **asdict(match),
+        }
 
     if WEBSITE.is_dir():
         app.mount("/", StaticFiles(directory=WEBSITE, html=True))

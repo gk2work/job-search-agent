@@ -38,7 +38,8 @@ class Classification:
 
 
 def _hits(terms: tuple[Term, ...], text: str) -> list[str]:
-    return [t.label for t in terms if t.pattern.search(text)]
+    lowered = text.lower()
+    return [t.label for t in terms if t.found_in(text, lowered)]
 
 
 def title_domains(title: str, taxonomy: Taxonomy) -> dict[str, str]:
