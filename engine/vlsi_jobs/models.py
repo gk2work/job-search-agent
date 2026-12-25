@@ -35,4 +35,6 @@ class Listing:
     country: str | None = None
     # True when the listing already carries descriptions.
     has_details: bool = False
+    # True when titles were guessed from web addresses; the real one comes with the details.
+    titles_are_guesses: bool = False
     warnings: list[str] = field(default_factory=list)

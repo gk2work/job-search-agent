@@ -118,6 +118,11 @@ def test_robots_txt_is_obeyed(store):
     assert "robots.txt" in report.error
 
 
+def test_most_specific_robots_rule_wins(store):
+    rules = "User-agent: *\nDisallow: /\nAllow: /wday/cxs/acme"
+    assert run(Site({"/job/1": "DFT Engineer"}, robots=rules), store).added == 1
+
+
 def test_refusal_is_reported_not_retried():
     calls = []
 
@@ -234,3 +239,54 @@ def test_india_run_leaves_jobs_in_other_countries_open(store):
     del site.titles["/job/1"]
     assert run(site, store, india_only=True).closed == 1
     assert {j.external_id for j in store.search()} == {"/job/2", "/job/9"}
+
+
+MAP = Company(
+    "map",
+    "Map",
+    "sitemap",
+    {"sitemap": "https://map.test/sitemap.xml", "job_url": r"/job/(?P<slug>[^/]+/[^/]+)/\d+"},
+)
+
+
+def sitemap_site(paths, pages):
+    def site(request):
+        path = request.url.path
+        if path == "/robots.txt":
+            return httpx.Response(404)
+        if path == "/sitemap.xml":
+            locs = "".join(f"<url><loc>https://map.test{p}</loc></url>" for p in paths)
+            return httpx.Response(200, text=f"<urlset>{locs}</urlset>")
+        pages.append(path)
+        job = {
+            "@type": "JobPosting",
+            "title": "ASIC Physical Design, Staff",
+            "datePosted": "2026-12-01",
+            "description": "<p>Innovus and CTS. 5+ years of experience</p>",
+            "jobLocation": [{"address": {"addressLocality": "Noida", "addressCountry": "India"}}],
+        }
+        return httpx.Response(200, text=f'<script type="application/ld+json">{json.dumps(job)}</script>')
+
+    return site
+
+
+def test_sitemap_reads_only_indian_chip_jobs_once(store):
+    paths = [
+        "/about",
+        "/job/noida/asic-physical-design/1",
+        "/job/noida/sales-manager/2",
+        "/job/austin/dft-engineer/3",
+    ]
+    pages = []
+    site = sitemap_site(paths, pages)
+    assert run(site, store, MAP, india_only=True).added == 1
+    [job] = store.search()
+    assert (job.title, job.country, job.domain) == ("ASIC Physical Design, Staff", "IN", "physical_design")
+    assert run(site, store, MAP, india_only=True).added == 0
+    assert pages == ["/job/noida/asic-physical-design/1"]
+
+
+def test_unrecognised_sitemap_closes_nothing(store):
+    run(sitemap_site(["/job/noida/asic-physical-design/1"], []), store, MAP, india_only=True)
+    assert run(sitemap_site(["/new-layout/1"], []), store, MAP, india_only=True).error
+    assert len(store.search()) == 1

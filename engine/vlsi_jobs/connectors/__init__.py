@@ -6,7 +6,7 @@ from typing import Protocol
 
 from ..http import PoliteClient
 from ..models import Company, Listing, Posting
-from . import ashby, greenhouse, oracle, workday
+from . import ashby, greenhouse, oracle, sitemap, workday
 
 
 class Connector(Protocol):
@@ -26,4 +26,5 @@ CONNECTORS: dict[str, Connector] = {
     "greenhouse": greenhouse.Greenhouse(),
     "ashby": ashby.Ashby(),
     "oracle": oracle.Oracle(),
+    "sitemap": sitemap.Sitemap(),
 }

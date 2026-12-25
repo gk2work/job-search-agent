@@ -19,6 +19,9 @@ MAX_TEXT_POINTS = 12.0
 # Without a title match, a domain needs this much description evidence and this much of a lead.
 MIN_TEXT_POINTS = 5.0
 MIN_LEAD = 1.5
+# The bar is higher when the title gives no hint of chip work: a purchasing or factory job
+# at a chip company also mentions wafers and yield.
+MIN_TEXT_POINTS_UNHINTED = 8.0
 # A second domain is reported when it reaches this share of the winner's score.
 SECONDARY_SHARE = 0.5
 
@@ -101,7 +104,8 @@ def classify(title: str, description: str = "", taxonomy: Taxonomy | None = None
         reasons = [f'title says "{titled[winner]}"']
     else:
         (winner, best), (_, second) = ranked[0], ranked[1]
-        if best < MIN_TEXT_POINTS and not (best and _hits(taxonomy.chip_titles, title)):
+        hinted = bool(best and _hits(taxonomy.chip_titles, title))
+        if not hinted and best < MIN_TEXT_POINTS_UNHINTED:
             return Classification(NOT_VLSI, reasons=["few or no VLSI terms found"], scores=scores)
         if best < MIN_TEXT_POINTS or best - second < MIN_LEAD:
             return Classification(UNCLEAR, reasons=["description does not settle the domain"], scores=scores)

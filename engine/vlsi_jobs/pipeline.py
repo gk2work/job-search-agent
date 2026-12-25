@@ -42,7 +42,11 @@ async def refresh_company(
     report.listed, report.warnings = len(listing.postings), listing.warnings
     relevant = [p for p in listing.postings if is_plausible_title(p.title)]
     known = store.open_titles(company.id)
-    new = [p for p in relevant if known.get(p.external_id) != p.title]
+    new = [
+        p
+        for p in relevant
+        if p.external_id not in known or (not listing.titles_are_guesses and known[p.external_id] != p.title)
+    ]
     seen = {p.external_id for p in listing.postings}
     store.touch(company.id, [i for i in known if i in seen])
 

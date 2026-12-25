@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import ssl
 import time
 from collections import defaultdict
 from typing import Any, Self
 from urllib.parse import urlsplit
-from urllib.robotparser import RobotFileParser
 
 import httpx
+import truststore
+from protego import Protego
 
 USER_AGENT = "vlsi-job-engine/0.1"
 MAX_COOL_DOWN = 120.0
@@ -54,13 +56,15 @@ class PoliteClient:
             timeout=25,
             follow_redirects=True,
             transport=transport,
+            # Use the computer's own certificate store, as browsers do. Some career sites need it.
+            verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT),
             headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
         )
         self._interval, self._retries, self._cool_down = interval, retries, cool_down
         self._slowdown: dict[str, float] = defaultdict(lambda: 1.0)
         self._resume_at: dict[str, float] = defaultdict(float)
         self._turn: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
-        self._robots: dict[str, RobotFileParser] = {}
+        self._robots: dict[str, Protego] = {}
         self._robots_lock: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
     async def __aenter__(self) -> Self:
@@ -70,18 +74,25 @@ class PoliteClient:
         await self._http.aclose()
 
     async def json(self, url: str, *, body: Any = None) -> Any:
+        response = await self._fetch(url, body)
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise FetchError(f"not JSON: {url}") from exc
+
+    async def text(self, url: str) -> str:
+        return (await self._fetch(url, accept="*/*")).text
+
+    async def _fetch(self, url: str, body: Any = None, accept: str | None = None) -> httpx.Response:
         await self._check_robots(url)
-        response = await self._send(url, body)
+        response = await self._send(url, body, accept)
         if response.status_code in (404, 410):
             raise NotFound(url)
         if response.status_code in (401, 403, 406):
             raise Blocked(f"{response.status_code} from {url}")
         if response.status_code >= 400:
             raise FetchError(f"{response.status_code} from {url}")
-        try:
-            return response.json()
-        except ValueError as exc:
-            raise FetchError(f"not JSON: {url}") from exc
+        return response
 
     async def _send(self, url: str, body: Any = None, accept: str | None = None) -> httpx.Response:
         platform = _platform(url)
@@ -124,10 +135,8 @@ class PoliteClient:
         origin = f"{parts.scheme}://{parts.netloc}"
         async with self._robots_lock[origin]:
             if origin not in self._robots:
-                parser = RobotFileParser()
                 response = await self._send(origin + "/robots.txt", accept="*/*")
                 # RFC 9309: a missing or refused robots.txt places no limits.
-                parser.parse(response.text.splitlines() if response.status_code < 400 else [])
-                self._robots[origin] = parser
-        if not self._robots[origin].can_fetch(USER_AGENT, url):
+                self._robots[origin] = Protego.parse(response.text if response.status_code < 400 else "")
+        if not self._robots[origin].can_fetch(url, USER_AGENT):
             raise Blocked(f"robots.txt disallows {url}")

@@ -86,6 +86,7 @@ def test_company_entries_are_complete():
         "oracle": {"host", "site"},
         "greenhouse": {"board"},
         "ashby": {"board"},
+        "sitemap": {"sitemap", "job_url"},
     }
     assert len({c.id for c in companies}) == len(companies)
     for company in companies:

@@ -22,7 +22,7 @@ domains:
   architecture:
     name: Architecture & Modelling
     group: Front end
-    titles: [soc architect, cpu architect, gpu architect, chip architect, asic architect, silicon architect, performance architect, system architect, architecture engineer, performance modeling, performance modelling, memory architect, "re:(soc|cpu|gpu|asic|ip|hardware|hw|dsp|power|silicon|noc|interconnect|computer) architect(ure)?\\b", "re:\\basic \\w+ architect\\b"]
+    titles: [digital architect, "re:\\bmemory architect(ure)?\\b", soc architect, cpu architect, gpu architect, chip architect, asic architect, silicon architect, performance architect, system architect, architecture engineer, performance modeling, performance modelling, memory architect, "re:(soc|cpu|gpu|asic|ip|hardware|hw|dsp|power|silicon|noc|interconnect|computer) architect(ure)?\\b", "re:\\basic \\w+ architect\\b"]
     signature: [performance model, performance modeling, performance modelling, architectural model, architecture exploration, architectural exploration, cycle accurate, computer architecture, design space exploration]
     evidence: [systemc, simulator, benchmark, workload analysis, workloads, power performance area, trade offs, tradeoffs, isa, architecture definition, architecture specification]
     neighbours: [rtl_design, design_verification]
@@ -129,7 +129,7 @@ domains:
   post_silicon:
     name: Post-Silicon Validation
     group: Test
-    titles: [post silicon, silicon validation, silicon bring up, bring up, electrical validation, characterization engineer, validation engineer, silicon characterization, bench characterization, system validation, chip validation, analog validation, lab validation, ic validation, characterization, silicon debug]
+    titles: [post silicon, silicon validation, silicon bring up, "re:\\b(chip|asic|soc|lab|ic) bring[- ]?up", electrical validation, avv, characterization engineer, validation engineer, silicon characterization, bench characterization, system validation, chip validation, analog validation, lab validation, ic validation, characterization, silicon debug]
     signature: [post silicon, silicon validation, silicon bring up, silicon debug, electrical validation, bench characterization, silicon characterization, lab equipment]
     evidence: [bring up, oscilloscope, oscilloscopes, logic analyzer, logic analyzers, spectrum analyzer, lab, bench, characterization, labview, validation plan, bert, evaluation board]
     neighbours: [design_verification, test_product, emulation]
@@ -147,9 +147,9 @@ domains:
   analog_design:
     name: Analog & RF Design
     group: Analog
-    titles: [analog design, analog ic, analog, mixed signal, rf design, rfic, rf ic, serdes design, serdes, analog circuit, circuit design, circuit designer, pll, power management ic, data converter, ams design, power ip, rf engineer, "re:\\b(high[- ]speed|custom|sram|memory|io|i/o|power) circuit"]
+    titles: [analog design, analog ic, analog, mixed signal, rf design, rfic, rf ic, serdes design, serdes, analog circuit, circuit design, circuit designer, pll, power management ic, data converter, ams design, i/o design, io design, analog architect, mixed signal architect, power ip, rf engineer, "re:\\b(high[- ]speed|custom|sram|memory|io|i/o|power) circuit"]
     signature: [spectre, analog design, analog circuit, analog circuits, bandgap, op amp, op amps, opamp, ldo, ldos, data converters, adc, dac, transistor level, analog ic design, rfic, lna, cadence virtuoso, hspice, charge pump]
-    evidence: [pll, plls, serdes, mixed signal, cmos, circuit design, matlab, finfet, amplifiers, noise, monte carlo, schematic, voltage regulators]
+    evidence: [pll, plls, serdes, mixed signal, cmos, circuit design, matlab, finfet, amplifiers, noise, monte carlo, schematic, voltage regulators, esd, i/o cells]
     neighbours: [analog_layout, ams_verification, library_memory]
     search: [analog design engineer]
 
@@ -190,7 +190,7 @@ chip_titles: [asic, soc, vlsi, silicon, semiconductor, chip, chiplet, ic, cpu, g
 # except for the "always" list.
 out_of_scope:
   always: ["re:\\b(package|packaging|substrate|pcb|board|photonics?)\\b.{0,15}\\b(design|layout)", network security, sales, account manager, recruiter, talent acquisition, human resources, hr, attorney, counsel, paralegal, accountant, accounting, payroll, finance, financial, tax, treasury, marketing, communications, buyer, procurement, facilities, janitor, warehouse, logistics, customs, executive assistant, administrative assistant, security officer, nurse, chef, ehs, technician, business development, customer service, supply chain, planner, auditor, investor relations, workplace]
-  titles: [software, firmware, frontend developer, full stack, fullstack, backend developer, web developer, data scientist, data engineer, machine learning, deep learning, ai engineer, devops, site reliability, sre, cloud, kernel, driver, embedded, linux, compiler, network engineer, it, sap, salesforce, database, cybersecurity, security engineer, program manager, project manager, product manager, technical writer, field application, applications engineer, application engineer, solutions engineer, solutions architect, process engineer, process integration, equipment engineer, manufacturing, industrial engineer, mechanical, thermal, packaging, package design, board design, pcb, quality engineer, supplier, operator, maintenance, photonics, optical, lithography, etch, metrology, module engineer, process development, qa engineer, customer engineer, business analyst, scrum, ux, reliability engineer, firmware engineer, developer, device engineer, field service, wireless systems, package, signal integrity, sipi, photonic, data center, datacenter, administrator, graphic designer, controller, operations, platform engineer, runtime, inference, ml, research scientist, storyteller, brand, content, editor, writer]
+  titles: [software, firmware, frontend developer, full stack, fullstack, backend developer, web developer, data scientist, data engineer, machine learning, deep learning, ai engineer, devops, site reliability, sre, cloud, kernel, driver, embedded, linux, compiler, network engineer, it, sap, salesforce, database, cybersecurity, security engineer, program manager, project manager, product manager, technical writer, field application, applications engineer, application engineer, solutions engineer, solutions architect, process engineer, process integration, equipment engineer, manufacturing, industrial engineer, mechanical, thermal, packaging, package design, board design, pcb, quality engineer, supplier, operator, maintenance, photonics, optical, lithography, etch, metrology, module engineer, process development, qa engineer, customer engineer, business analyst, scrum, ux, reliability engineer, firmware engineer, developer, device engineer, field service, wireless systems, package, signal integrity, sipi, photonic, data center, datacenter, administrator, graphic designer, controller, operations, platform engineer, assembly, supplier quality, runtime, inference, ml, research scientist, storyteller, brand, content, editor, writer]
 
 # Tools that do the same job. Knowing one earns partial credit for another.
 equivalent_tools:
