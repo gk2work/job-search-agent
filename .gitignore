@@ -5,7 +5,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Backend runtime files
+# Private files left by the old app, which was removed
 backend/sessions/
 backend/screenshots/
 backend/verijob.db
@@ -14,7 +14,6 @@ backend/tmp_cv_*.pdf
 backend/profile.local.json
 
 # Frontend build output
-app/dist/
 dist
 dist-ssr
 

@@ -60,7 +60,6 @@ hour, because it reads each site slowly on purpose.
 | --- | --- |
 | [`engine`](engine) | Collects, sorts and ranks jobs, reads CVs and runs the server (Python) |
 | [`web`](web) | The website (React) |
-| `app`, `backend`, `src` and the other files at the top level | An older, separate job-application tool for verification engineers. VLSI Job doesn't use it. |
 
 The [engine guide](engine/README.md) covers how matching works, adding companies and skills, running the
 tests, and what to do before putting the site on the internet.

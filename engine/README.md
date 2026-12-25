@@ -4,7 +4,7 @@ Collects open jobs from chip companies' own career sites and sorts them into VLS
 RTL, verification, physical design, STA, DFT, analog, layout and more.
 
 It also reads a CV, drafts a profile from it and ranks open jobs against that profile, with the
-reasons. People can track applications and get new matches by email. The website is in `../web`; the older app in `../app` and `../backend` is separate.
+reasons. People can track applications and get new matches by email. The website is in `../web`.
 
 ## Run it
 
