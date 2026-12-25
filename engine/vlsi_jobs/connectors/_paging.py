@@ -6,7 +6,7 @@ from ..models import Listing, Posting
 
 # Boards up to this size are read in full; larger ones are searched by VLSI term.
 FULL_READ_LIMIT = 400
-MAX_PER_TERM = 60
+MAX_PER_TERM = 60  # 3 pages; results are ranked, so later pages are mostly noise
 
 FetchPage = Callable[[str, int], Awaitable[tuple[int, list[Posting]]]]
 
@@ -36,8 +36,11 @@ async def read_board(fetch_page: FetchPage, terms: list[str], page_size: int) ->
             warnings.append(f"read {len(found)} of {total} jobs")
         return Listing(list(found.values()), complete=complete, warnings=warnings)
 
+    cut_short = 0
     for term in terms:
-        total = await read(term, MAX_PER_TERM)
-        if total > MAX_PER_TERM:
-            warnings.append(f'"{term}": read the top {MAX_PER_TERM} of {total}')
+        cut_short += await read(term, MAX_PER_TERM) > MAX_PER_TERM
+    if cut_short:
+        warnings.append(
+            f"{cut_short} of {len(terms)} searches had more than {MAX_PER_TERM} results; read the top ones"
+        )
     return Listing(list(found.values()), complete=False, warnings=warnings)

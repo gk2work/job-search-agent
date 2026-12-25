@@ -50,7 +50,8 @@ def test_weak_or_balanced_evidence_is_not_guessed():
 
 
 @pytest.mark.parametrize(
-    "title", ["Sales Director, ASIC Design", "Software Engineer", "HR Partner", "Process Engineer", "Accountant"]
+    "title",
+    ["Sales Director, ASIC Design", "Software Engineer", "HR Partner", "Process Engineer", "Accountant"],
 )
 def test_other_professions_are_excluded(title):
     assert classify(title, "We design chips using Innovus, UVM and Tessent.").status == NOT_VLSI

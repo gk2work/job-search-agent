@@ -16,7 +16,10 @@ def _show(report: Report) -> None:
         print(f"{report.company:24} FAILED  {report.error}", flush=True)
         return
     failed = f", {report.failed} could not be read" if report.failed else ""
-    print(f"{report.company:24} {report.listed} listed, {report.added} added, {report.closed} closed{failed}", flush=True)
+    print(
+        f"{report.company:24} {report.listed} listed, {report.added} added, {report.closed} closed{failed}",
+        flush=True,
+    )
     for warning in report.warnings:
         print(f"{'':24} note: {warning}", flush=True)
 
@@ -27,6 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("refresh", help="collect jobs from company career sites")
     p.add_argument("--company", action="append", help="company id; repeat for several (default: all)")
+    p.add_argument(
+        "--worldwide", action="store_true", help="also search large sites outside India (much slower)"
+    )
     p = commands.add_parser("search", help="list open jobs")
     p.add_argument("--domain", choices=list(load_taxonomy().domains))
     p.add_argument("--country", help="two-letter code, such as IN")
@@ -52,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         if unknown:
             parser.error(f"unknown company: {', '.join(sorted(unknown))}")
         chosen = [c for c in companies if not args.company or c.id in args.company]
-        reports = asyncio.run(refresh(store, chosen, _show))
+        reports = asyncio.run(refresh(store, chosen, india_only=not args.worldwide, on_done=_show))
         return 1 if any(r.error for r in reports) else 0
     if args.command == "reclassify":
         print(f"re-sorted {store.reclassify(classify, parse_experience)} jobs")

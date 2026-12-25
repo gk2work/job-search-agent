@@ -9,7 +9,9 @@ from ..text import country_from_location, html_to_text
 
 
 class Greenhouse:
-    async def list_postings(self, client: PoliteClient, company: Company, terms: list[str]) -> Listing:
+    async def list_postings(
+        self, client: PoliteClient, company: Company, terms: list[str], india_only: bool
+    ) -> Listing:
         board = company.options["board"]
         data = await client.json(f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true")
         postings = []

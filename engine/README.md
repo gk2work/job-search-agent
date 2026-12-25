@@ -19,13 +19,15 @@ uv run vlsi-jobs search --domain dft --country IN --years 3
 uv run vlsi-jobs companies                              # what is covered, and what is not
 ```
 
-The first `refresh` is slow because it reads every job once. Later runs read only new jobs.
+The first `refresh` takes half an hour or more: Workday accepts only about one request every
+2.5 seconds, and every job is read once. Later runs read only new jobs.
 To try it quickly, use `refresh --company tenstorrent`.
 
 ## How it works
 
-1. **List.** Small job boards are read in full. Large ones are searched by VLSI term, and the
-   output says when a search was cut short.
+1. **List.** On Workday sites, every job in India is read; add `--worldwide` to search the rest
+   too. Other sites are read worldwide. Boards above 400 jobs are searched by VLSI term, and
+   the output says when a search was cut short.
 2. **Skip.** Titles that are clearly another profession are dropped before their page is fetched.
 3. **Classify.** A title that names a domain settles it. Otherwise the tools and tasks in the
    description decide. If neither is convincing, the job is marked `unclear`, not guessed.

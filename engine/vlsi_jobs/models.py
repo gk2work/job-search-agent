@@ -31,6 +31,8 @@ class Listing:
     postings: list[Posting]
     # True when the whole board was read, so a job missing from it has closed.
     complete: bool
+    # Set when only one country's jobs were read; jobs elsewhere are then left alone.
+    country: str | None = None
     # True when the listing already carries descriptions.
     has_details: bool = False
     warnings: list[str] = field(default_factory=list)

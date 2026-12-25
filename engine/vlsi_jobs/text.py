@@ -13,6 +13,10 @@ _INDIA = re.compile(
 )
 
 
+def mentions_india(text: str | None) -> bool:
+    return bool(_INDIA.search(text or ""))
+
+
 def html_to_text(value: str | None) -> str:
     """Plain text with one line per paragraph or bullet."""
     text = _TAG.sub(" ", _BLOCK.sub("\n", value or ""))
@@ -22,4 +26,4 @@ def html_to_text(value: str | None) -> str:
 
 def country_from_location(location: str) -> str | None:
     """Only India is inferred; feeds that state a country are used as they are."""
-    return "IN" if _INDIA.search(location or "") else None
+    return "IN" if mentions_india(location) else None

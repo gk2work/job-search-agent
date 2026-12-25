@@ -10,7 +10,11 @@ from . import ashby, greenhouse, oracle, workday
 
 
 class Connector(Protocol):
-    async def list_postings(self, client: PoliteClient, company: Company, terms: list[str]) -> Listing: ...
+    async def list_postings(
+        self, client: PoliteClient, company: Company, terms: list[str], india_only: bool
+    ) -> Listing:
+        """`india_only` is a request to save effort. A connector that cannot filter ignores it."""
+        ...
 
     async def add_details(self, client: PoliteClient, company: Company, posting: Posting) -> Posting:
         """Fill in the description. Raises NotFound once the job has closed."""

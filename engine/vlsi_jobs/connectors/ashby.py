@@ -8,7 +8,9 @@ from ..text import country_from_location, html_to_text
 
 
 class Ashby:
-    async def list_postings(self, client: PoliteClient, company: Company, terms: list[str]) -> Listing:
+    async def list_postings(
+        self, client: PoliteClient, company: Company, terms: list[str], india_only: bool
+    ) -> Listing:
         data = await client.json(f"https://api.ashbyhq.com/posting-api/job-board/{company.options['board']}")
         postings = []
         for job in data["jobs"]:

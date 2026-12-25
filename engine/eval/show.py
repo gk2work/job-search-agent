@@ -8,7 +8,10 @@ import re
 import sys
 from pathlib import Path
 
-START = re.compile(r"(responsibilit|what you.ll do|you will|the role|job description|about the role|in this role)", re.IGNORECASE)
+START = re.compile(
+    r"(responsibilit|what you.ll do|you will|the role|job description|about the role|in this role)",
+    re.IGNORECASE,
+)
 
 
 def excerpt(text: str, size: int) -> str:

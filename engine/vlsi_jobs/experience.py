@@ -4,16 +4,40 @@ from __future__ import annotations
 
 import re
 
-_WORDS = {w: i for i, w in enumerate(
-    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"])}
+_WORDS = {
+    w: i
+    for i, w in enumerate(
+        [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+        ]
+    )
+}
 _NUM = r"(\d{1,2}|" + "|".join(_WORDS) + r")"
 _RANGE = re.compile(
     rf"(?<![\w.]){_NUM}(?:\s*\([^)]{{1,12}}\))?\s*(\+)?\s*(?:(?:-|–|—|to)\s*{_NUM}\s*\+?\s*)?"
     r"(?:or more\s+|plus\s+)?(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
-_CONTEXT = re.compile(r"experience|\bexp\b|minimum|at least|bachelor|master|\bB\.?S|\bM\.?S|B\.?Tech|M\.?Tech|degree|industry", re.IGNORECASE)
-_FRESHER = re.compile(r"\b(intern|internship|new (?:college )?grad(?:uate)?|fresher|graduate trainee|co-?op|early career)\b", re.IGNORECASE)
+_CONTEXT = re.compile(
+    r"experience|\bexp\b|minimum|at least|bachelor|master|\bB\.?S|\bM\.?S|B\.?Tech|M\.?Tech|degree|industry",
+    re.IGNORECASE,
+)
+_FRESHER = re.compile(
+    r"\b(intern|internship|new (?:college )?grad(?:uate)?|fresher|graduate trainee|co-?op|early career)\b",
+    re.IGNORECASE,
+)
 MAX_PLAUSIBLE = 25
 
 
@@ -29,7 +53,7 @@ def parse_experience(title: str, description: str) -> tuple[int | None, int | No
     """
     for line in description.splitlines():
         for match in _RANGE.finditer(line):
-            window = line[max(0, match.start() - 80): match.end() + 80]
+            window = line[max(0, match.start() - 80) : match.end() + 80]
             if not _CONTEXT.search(window):
                 continue
             low = _number(match.group(1))

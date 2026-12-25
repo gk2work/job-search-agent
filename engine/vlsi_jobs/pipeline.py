@@ -27,11 +27,13 @@ class Report:
     error: str | None = None
 
 
-async def refresh_company(client: PoliteClient, store: Store, company: Company) -> Report:
+async def refresh_company(
+    client: PoliteClient, store: Store, company: Company, india_only: bool = True
+) -> Report:
     report = Report(company.name)
     connector = CONNECTORS[company.platform]
     try:
-        listing = await connector.list_postings(client, company, load_taxonomy().search_terms)
+        listing = await connector.list_postings(client, company, load_taxonomy().search_terms, india_only)
     except (FetchError, KeyError, IndexError, TypeError) as exc:
         # Keep the stored jobs: a site we cannot read has not closed its jobs.
         report.error = f"{type(exc).__name__}: {exc}"
@@ -39,7 +41,7 @@ async def refresh_company(client: PoliteClient, store: Store, company: Company) 
 
     report.listed, report.warnings = len(listing.postings), listing.warnings
     relevant = [p for p in listing.postings if is_plausible_title(p.title)]
-    known = store.open_ids(company.id)
+    known = store.open_titles(company.id)
     new = [p for p in relevant if known.get(p.external_id) != p.title]
     seen = {p.external_id for p in listing.postings}
     store.touch(company.id, [i for i in known if i in seen])
@@ -76,7 +78,7 @@ async def refresh_company(client: PoliteClient, store: Store, company: Company) 
 
     await asyncio.gather(*(add(p) for p in new))
 
-    missing = [i for i in known if i not in seen]
+    missing = [i for i in store.open_titles(company.id, listing.country) if i in known and i not in seen]
     if listing.complete:
         gone = missing
     else:
@@ -88,11 +90,13 @@ async def refresh_company(client: PoliteClient, store: Store, company: Company) 
     return report
 
 
-async def refresh(store: Store, companies: list[Company], on_done=lambda report: None) -> list[Report]:
+async def refresh(
+    store: Store, companies: list[Company], *, india_only: bool = True, on_done=lambda report: None
+) -> list[Report]:
     async with PoliteClient() as client:
 
         async def run(company: Company) -> Report:
-            report = await refresh_company(client, store, company)
+            report = await refresh_company(client, store, company, india_only)
             on_done(report)
             return report
 

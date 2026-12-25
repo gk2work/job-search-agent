@@ -53,7 +53,8 @@ def _title_domains(title: str, taxonomy: Taxonomy) -> dict[str, str]:
         # the shorter one is the more specific domain ("formal verification" engineer).
         weaker = taxonomy.domains[domain_id].beats | {domain_id}
         overruled = any(
-            other not in weaker and s < end and start < e and e - s > end - start for other, s, e, _ in matches
+            other not in weaker and s < end and start < e and e - s > end - start
+            for other, s, e, _ in matches
         )
         if not overruled and len(phrase) > len(found.get(domain_id, "")):
             found[domain_id] = phrase

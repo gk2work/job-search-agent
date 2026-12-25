@@ -23,7 +23,9 @@ TARGET = 0.90
 
 def main(split: str) -> int:
     texts = {j["url"]: j["description"] for j in map(json.loads, (HERE / f"snapshot-{split}.jsonl").open())}
-    rows = [r for r in csv.DictReader((HERE / "labels.csv").open()) if r["split"] == split and r["url"] in texts]
+    rows = [
+        r for r in csv.DictReader((HERE / "labels.csv").open()) if r["split"] == split and r["url"] in texts
+    ]
     if not rows:
         print("no labelled jobs with a stored description")
         return 1

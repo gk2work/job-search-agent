@@ -51,15 +51,19 @@ class Store:
         self.engine = sa.create_engine(url)
         metadata.create_all(self.engine)
 
-    def open_ids(self, company_id: str) -> dict[str, str]:
+    def open_titles(self, company_id: str, country: str | None = None) -> dict[str, str]:
         """external_id -> title for jobs not yet closed."""
         query = sa.select(jobs.c.external_id, jobs.c.title).where(
             jobs.c.company_id == company_id, jobs.c.closed_at.is_(None)
         )
+        if country:
+            query = query.where(jobs.c.country == country)
         with self.engine.connect() as db:
             return {row.external_id: row.title for row in db.execute(query)}
 
-    def save(self, posting: Posting, result: Classification, experience: tuple[int | None, int | None]) -> None:
+    def save(
+        self, posting: Posting, result: Classification, experience: tuple[int | None, int | None]
+    ) -> None:
         now = datetime.now(UTC)
         values: dict[str, Any] = {
             "title": posting.title,
@@ -83,7 +87,10 @@ class Store:
             if not db.execute(sa.update(jobs).where(key).values(**values)).rowcount:
                 db.execute(
                     sa.insert(jobs).values(
-                        company_id=posting.company_id, external_id=posting.external_id, first_seen=now, **values
+                        company_id=posting.company_id,
+                        external_id=posting.external_id,
+                        first_seen=now,
+                        **values,
                     )
                 )
 
@@ -125,10 +132,17 @@ class Store:
         return len(rows)
 
     def search(
-        self, *, domain: str | None = None, country: str | None = None, years: int | None = None, limit: int = 20
+        self,
+        *,
+        domain: str | None = None,
+        country: str | None = None,
+        years: int | None = None,
+        limit: int = 20,
     ) -> list[sa.Row]:
         """Open jobs, newest first, with repeat adverts removed."""
-        newest = sa.select(sa.func.max(jobs.c.id)).where(jobs.c.closed_at.is_(None)).group_by(jobs.c.fingerprint)
+        newest = (
+            sa.select(sa.func.max(jobs.c.id)).where(jobs.c.closed_at.is_(None)).group_by(jobs.c.fingerprint)
+        )
         query = sa.select(jobs).where(jobs.c.id.in_(newest), jobs.c.status == "classified")
         if domain:
             query = query.where(jobs.c.domain == domain)

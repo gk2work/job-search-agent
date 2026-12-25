@@ -4,10 +4,37 @@ from datetime import date
 
 from ..http import NotFound, PoliteClient
 from ..models import Company, Listing, Posting
-from ..text import country_from_location, html_to_text
+from ..text import country_from_location, html_to_text, mentions_india
 from ._paging import read_board
 
 PAGE = 20  # the largest page Workday serves
+
+
+def india_filter(facets: list[dict]) -> dict[str, list[str]]:
+    """The site's own filter for jobs in India, or {} if none are listed there.
+
+    Sites name this filter differently, and some offer only a list of offices.
+    """
+    offices: dict[str, list[str]] = {}
+
+    def walk(facet: dict, parameter: str = "") -> dict[str, list[str]] | None:
+        parameter = facet.get("facetParameter") or parameter
+        for value in facet.get("values") or []:
+            if "values" in value:
+                if country := walk(value, parameter):
+                    return country
+            elif value.get("descriptor") == "India":
+                return {parameter: [value["id"]]}
+            elif "location" in parameter.lower() and (
+                mentions_india(value.get("descriptor")) or value.get("descriptor", "").startswith("IND-")
+            ):
+                offices.setdefault(parameter, []).append(value["id"])
+        return None
+
+    for facet in facets:
+        if country := walk(facet):
+            return country
+    return dict(list(offices.items())[:1])
 
 
 class Workday:
@@ -15,9 +42,20 @@ class Workday:
         o = company.options
         return f"https://{o['host']}/wday/cxs/{o['tenant']}/{o['site']}"
 
-    async def list_postings(self, client: PoliteClient, company: Company, terms: list[str]) -> Listing:
+    async def list_postings(
+        self, client: PoliteClient, company: Company, terms: list[str], india_only: bool
+    ) -> Listing:
+        filters: dict[str, list[str]] = {}
+        if india_only:
+            body = {"appliedFacets": {}, "limit": PAGE, "offset": 0, "searchText": ""}
+            filters = india_filter(
+                (await client.json(self._api(company) + "/jobs", body=body)).get("facets") or []
+            )
+            if not filters:
+                return Listing([], complete=False, warnings=["the site lists no jobs in India"])
+
         async def page(term: str, offset: int) -> tuple[int, list[Posting]]:
-            body = {"appliedFacets": {}, "limit": PAGE, "offset": offset, "searchText": term}
+            body = {"appliedFacets": filters, "limit": PAGE, "offset": offset, "searchText": term}
             data = await client.json(self._api(company) + "/jobs", body=body)
             postings = [
                 Posting(
@@ -32,7 +70,9 @@ class Workday:
             ]
             return data.get("total", 0), postings
 
-        return await read_board(page, terms, PAGE)
+        listing = await read_board(page, terms, PAGE)
+        listing.country = "IN" if india_only else None
+        return listing
 
     async def add_details(self, client: PoliteClient, company: Company, posting: Posting) -> Posting:
         data = await client.json(self._api(company) + posting.external_id)

@@ -16,7 +16,9 @@ class Oracle:
     def _api(self, company: Company) -> str:
         return f"https://{company.options['host']}/hcmRestApi/resources/latest"
 
-    async def list_postings(self, client: PoliteClient, company: Company, terms: list[str]) -> Listing:
+    async def list_postings(
+        self, client: PoliteClient, company: Company, terms: list[str], india_only: bool
+    ) -> Listing:
         host, site = company.options["host"], company.options["site"]
 
         async def page(term: str, offset: int) -> tuple[int, list[Posting]]:

@@ -30,7 +30,10 @@ def main(split: str, size: int) -> None:
         used |= {json.loads(line)["url"] for line in path.open()}
 
     with Store("sqlite:///jobs.db").engine.connect() as db:
-        rows = [r._asdict() for r in db.execute(sa.select(jobs).where(jobs.c.closed_at.is_(None)).order_by(jobs.c.url))]
+        rows = [
+            r._asdict()
+            for r in db.execute(sa.select(jobs).where(jobs.c.closed_at.is_(None)).order_by(jobs.c.url))
+        ]
     unique = {r["fingerprint"]: r for r in rows if r["url"] not in used and len(r["description"]) > 200}
     pool = list(unique.values())
     random.Random(f"{split}-{size}").shuffle(pool)

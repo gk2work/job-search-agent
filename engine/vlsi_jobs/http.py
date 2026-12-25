@@ -13,6 +13,12 @@ import httpx
 
 USER_AGENT = "vlsi-job-engine/0.1"
 MAX_COOL_DOWN = 120.0
+MAX_INTERVAL = 10.0
+
+# Seconds between requests. Workday was measured in December 2026: it accepts about one
+# request every 2.5 seconds from one address and answers 429 to anything faster.
+PACE = {"myworkdayjobs.com": 3.0}
+DEFAULT_PACE = 0.5
 
 
 def _platform(url: str) -> str:
@@ -36,7 +42,14 @@ class Blocked(FetchError):
 
 
 class PoliteClient:
-    def __init__(self, *, interval: float = 0.5, retries: int = 5, cool_down: float = 15.0, transport: httpx.AsyncBaseTransport | None = None):
+    def __init__(
+        self,
+        *,
+        interval: float | None = None,
+        retries: int = 5,
+        cool_down: float = 15.0,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ):
         self._http = httpx.AsyncClient(
             timeout=25,
             follow_redirects=True,
@@ -44,6 +57,7 @@ class PoliteClient:
             headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
         )
         self._interval, self._retries, self._cool_down = interval, retries, cool_down
+        self._slowdown: dict[str, float] = defaultdict(lambda: 1.0)
         self._resume_at: dict[str, float] = defaultdict(float)
         self._turn: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self._robots: dict[str, RobotFileParser] = {}
@@ -88,6 +102,7 @@ class PoliteClient:
                 if attempt == self._retries:
                     raise FetchError(f"{response.status_code} from {url}")
                 retry_after = response.headers.get("retry-after", "")
+                self._slowdown[platform] *= 1.25  # refused, so stay slower for the rest of the run
                 delay = float(retry_after) if retry_after.isdigit() else self._cool_down * 2**attempt
             self._pause(platform, min(delay, MAX_COOL_DOWN))
         raise AssertionError("unreachable")
@@ -101,7 +116,8 @@ class PoliteClient:
             # Checked again after sleeping, since another request may have been refused meanwhile.
             while (wait := self._resume_at[platform] - time.monotonic()) > 0:
                 await asyncio.sleep(wait)
-            self._resume_at[platform] = time.monotonic() + self._interval
+            pace = PACE.get(platform, DEFAULT_PACE) if self._interval is None else self._interval
+            self._resume_at[platform] = time.monotonic() + min(pace * self._slowdown[platform], MAX_INTERVAL)
 
     async def _check_robots(self, url: str) -> None:
         parts = urlsplit(url)

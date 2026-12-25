@@ -7,8 +7,10 @@ import time
 import httpx
 import pytest
 
+from vlsi_jobs.classify import Classification
+from vlsi_jobs.connectors.workday import india_filter
 from vlsi_jobs.http import Blocked, FetchError, PoliteClient, _platform
-from vlsi_jobs.models import Company
+from vlsi_jobs.models import Company, Posting
 from vlsi_jobs.pipeline import refresh_company
 from vlsi_jobs.store import Store
 
@@ -21,7 +23,7 @@ class Site:
 
     def __init__(self, titles, reported_total=None, robots="", down=False):
         self.titles, self.reported_total, self.robots, self.down = dict(titles), reported_total, robots, down
-        self.hidden, self.detail_calls = set(), []
+        self.hidden, self.detail_calls, self.facets = set(), [], []
 
     def __call__(self, request):
         path = request.url.path
@@ -33,7 +35,14 @@ class Site:
             offset = json.loads(request.content)["offset"]
             visible = [k for k in self.titles if k not in self.hidden]
             page = [{"externalPath": k, "title": self.titles[k]} for k in visible[offset : offset + 20]]
-            return httpx.Response(200, json={"total": self.reported_total or len(visible), "jobPostings": page})
+            return httpx.Response(
+                200,
+                json={
+                    "total": self.reported_total or len(visible),
+                    "jobPostings": page,
+                    "facets": self.facets,
+                },
+            )
         key = path.removeprefix("/wday/cxs/acme/Jobs")
         self.detail_calls.append(key)
         if key not in self.titles:
@@ -46,10 +55,10 @@ class Site:
         return httpx.Response(200, json={"jobPostingInfo": info})
 
 
-def run(site, store, company=ACME):
+def run(site, store, company=ACME, india_only=False):
     async def go():
         async with PoliteClient(interval=0, retries=0, transport=httpx.MockTransport(site)) as client:
-            return await refresh_company(client, store, company)
+            return await refresh_company(client, store, company, india_only)
 
     return asyncio.run(go())
 
@@ -147,7 +156,11 @@ def test_greenhouse_double_escaped_html_and_repeat_adverts(store):
     payload = {"jobs": [{**job, "id": 1}, {**job, "id": 2}]}
 
     def site(request):
-        return httpx.Response(200, text="") if request.url.path == "/robots.txt" else httpx.Response(200, json=payload)
+        return (
+            httpx.Response(200, text="")
+            if request.url.path == "/robots.txt"
+            else httpx.Response(200, json=payload)
+        )
 
     assert run(site, store, GREEN).added == 2
     [only] = store.search(domain="physical_design", country="in")
@@ -157,8 +170,6 @@ def test_greenhouse_double_escaped_html_and_repeat_adverts(store):
 def test_reclassify_applies_new_rules_without_fetching(store):
     site = Site({"/job/1": "DFT Engineer"})
     run(site, store)
-    from vlsi_jobs.classify import Classification
-
     store.reclassify(lambda t, d: Classification("classified", "sta"), lambda t, d: (1, 2))
     [job] = store.search()
     assert (job.domain, job.experience_max) == ("sta", 2)
@@ -187,5 +198,39 @@ def test_a_refusal_pauses_every_company_on_the_platform():
 
 
 def test_companies_on_one_platform_share_a_pace():
-    assert _platform("https://intel.wd1.myworkdayjobs.com/x") == _platform("https://nvidia.wd5.myworkdayjobs.com/y")
+    assert _platform("https://intel.wd1.myworkdayjobs.com/x") == _platform(
+        "https://nvidia.wd5.myworkdayjobs.com/y"
+    )
     assert _platform("https://api.ashbyhq.com/x") != _platform("https://boards-api.greenhouse.io/x")
+
+
+def test_india_filter_prefers_the_country_over_offices():
+    offices = {"facetParameter": "locations", "values": [{"descriptor": "Pune, India", "id": "p"}]}
+    country = {"facetParameter": "Location_Country", "values": [{"descriptor": "India", "id": "in"}]}
+    group = {"facetParameter": "locationMainGroup", "values": [offices, country]}
+    assert india_filter([group]) == {"Location_Country": ["in"]}
+
+
+def test_india_filter_falls_back_to_offices():
+    offices = {
+        "facetParameter": "locations",
+        "values": [
+            {"descriptor": "IND-Electronic City", "id": "a"},
+            {"descriptor": "India, Bangalore", "id": "b"},
+            {"descriptor": "Indiana, USA", "id": "c"},
+        ],
+    }
+    teams = {"facetParameter": "jobFamily", "values": [{"descriptor": "India Sales", "id": "d"}]}
+    assert india_filter([teams, offices]) == {"locations": ["a", "b"]}
+    assert india_filter([teams]) == {}
+
+
+def test_india_run_leaves_jobs_in_other_countries_open(store):
+    abroad = Posting("acme", "/job/9", "RTL Design Engineer", "https://acme.test/9", "Austin", "US")
+    store.save(abroad, Classification("classified", "rtl_design"), (None, None))
+    site = Site({"/job/1": "DFT Engineer", "/job/2": "STA Engineer"})
+    site.facets = [{"facetParameter": "locationCountry", "values": [{"descriptor": "India", "id": "in"}]}]
+    run(site, store, india_only=True)
+    del site.titles["/job/1"]
+    assert run(site, store, india_only=True).closed == 1
+    assert {j.external_id for j in store.search()} == {"/job/2", "/job/9"}
