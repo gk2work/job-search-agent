@@ -19,14 +19,15 @@ uv run vlsi-jobs search --domain dft --country IN --years 3
 uv run vlsi-jobs companies                              # what is covered, and what is not
 ```
 
-The first `refresh` takes half an hour or more: Workday accepts only about one request every
-2.5 seconds, and every job is read once. Later runs read only new jobs.
+The first `refresh` reads every job once, at most two pages a second per site, so allow about
+half an hour. Later runs read only new jobs. Add `-v` before the command (`vlsi-jobs -v refresh`)
+to see when a site asks us to wait.
 To try it quickly, use `refresh --company tenstorrent`.
 
 ## How it works
 
-1. **List.** On Workday sites, every job in India is read; add `--worldwide` to search the rest
-   too. Other sites are read worldwide. Boards above 400 jobs are searched by VLSI term, and
+1. **List.** On sites with a public sitemap, jobs in India are read; add `--worldwide` for the
+   rest. Other sites are read worldwide. Boards above 400 jobs are searched by VLSI term, and
    the output says when a search was cut short.
 2. **Skip.** Titles that are clearly another profession are dropped before their page is fetched.
 3. **Classify.** A title that names a domain settles it. Otherwise the tools and tasks in the
@@ -41,7 +42,9 @@ Edit `vlsi_jobs/data/taxonomy.yaml` to add a tool, job title or domain, then run
 ## Rules for collecting
 
 - Obey `robots.txt`, identify ourselves honestly, and slow down when asked.
-- If a site refuses automated clients, stop. Do not disguise the client.
+- If a site refuses automated clients or shows a bot challenge, stop. Do not disguise the client
+  or keep retrying. This rules out Workday sites (Intel, Broadcom, Cadence and others) unless the
+  company gives permission; `vlsi-jobs companies` lists every gap.
 - No LinkedIn or Naukri scraping: their terms prohibit it.
 
 ## Test it

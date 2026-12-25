@@ -1,6 +1,7 @@
 """Collection rules, tested against a fake career site so no real site is contacted."""
 
 import asyncio
+import itertools
 import json
 import time
 
@@ -290,3 +291,75 @@ def test_unrecognised_sitemap_closes_nothing(store):
     run(sitemap_site(["/job/noida/asic-physical-design/1"], []), store, MAP, india_only=True)
     assert run(sitemap_site(["/new-layout/1"], []), store, MAP, india_only=True).error
     assert len(store.search()) == 1
+
+
+def test_a_bot_challenge_stops_all_requests_to_that_platform():
+    sent = []
+
+    def site(request):
+        sent.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(429, headers={"cf-mitigated": "challenge"})
+
+    async def go():
+        async with PoliteClient(interval=0, cool_down=0, transport=httpx.MockTransport(site)) as client:
+            for host in ("a", "a", "b"):
+                with pytest.raises(Blocked):
+                    await client.json(f"https://{host}.jobs.test/1")
+
+    asyncio.run(go())
+    assert sent == ["/robots.txt", "/1"]
+
+
+def test_sitemap_index_and_jobs_without_a_city_in_the_address(store):
+    page = {
+        "@type": "JobPosting",
+        "title": "Physical Design Lead",
+        "description": "Own floorplanning, CTS and timing closure for our switch chips. " * 5,
+        "jobLocation": {"address": {"addressLocality": "Pune", "addressCountry": "India"}},
+    }
+
+    def site(request):
+        return {
+            "/robots.txt": httpx.Response(404),
+            "/map.xml": httpx.Response(
+                200, text="<sitemapindex><loc>https://jobs.test/one.xml</loc></sitemapindex>"
+            ),
+            "/one.xml": httpx.Response(
+                200, text="<urlset><loc>https://jobs.test/job/R1/Physical-Design-Lead</loc></urlset>"
+            ),
+        }.get(
+            request.url.path,
+            httpx.Response(200, text=f'<script type="application/ld+json">{json.dumps(page)}</script>'),
+        )
+
+    options = {
+        "sitemap": "https://jobs.test/map.xml",
+        "job_url": "/job/R1/(?P<slug>.+)",
+        "city_in_url": False,
+    }
+    company = Company("nocity", "No City", "sitemap", options)
+    assert run(site, store, company, india_only=True).added == 1
+    assert store.search(country="IN")[0].title == "Physical Design Lead"
+
+
+def test_waits_grow_across_requests_while_a_platform_keeps_refusing():
+    sent = []
+
+    def site(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        sent.append(time.monotonic())
+        return httpx.Response(200 if len(sent) > 3 else 429, json={})
+
+    async def go():
+        transport = httpx.MockTransport(site)
+        async with PoliteClient(interval=0, cool_down=0.05, transport=transport) as client:
+            await asyncio.gather(*(client.json(f"https://jobs.test/{i}") for i in range(3)))
+
+    asyncio.run(go())
+    waits = [b - a for a, b in itertools.pairwise(sent[:4])]
+    assert waits[0] >= 0.05
+    assert waits[1] >= 0.1
+    assert waits[2] >= 0.2

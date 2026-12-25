@@ -47,6 +47,19 @@ def _places(data: dict[str, Any]) -> tuple[str, str | None]:
     return location, "IN" if "IN" in countries else country_from_location(location) or stated
 
 
+def _locations(sitemap: str) -> list[str]:
+    return [html.unescape(raw) for raw in _LOC.findall(sitemap)]
+
+
+async def _addresses(client: PoliteClient, sitemap: str) -> list[str]:
+    """Every page in a sitemap, following an index to the sitemaps it lists."""
+    text = await client.text(sitemap)
+    found = _locations(text)
+    if "<sitemapindex" not in text:
+        return found
+    return [url for part in found for url in _locations(await client.text(part))]
+
+
 class Sitemap:
     async def list_postings(
         self, client: PoliteClient, company: Company, terms: list[str], india_only: bool
@@ -54,15 +67,16 @@ class Sitemap:
         job_url = re.compile(company.options["job_url"])
         postings: dict[str, Posting] = {}
         jobs_found = 0
-        for raw in _LOC.findall(await client.text(company.options["sitemap"])):
-            url = html.unescape(raw)
+        # Some sites leave the city out of the address, so the job page has to be read to find it.
+        city_in_url = company.options.get("city_in_url", True)
+        for url in await _addresses(client, company.options["sitemap"]):
             match = job_url.search(url)
             if not match:
                 continue
             jobs_found += 1
             # The address names the job and its city, such as ".../job/noida/asic-design-engineer/...".
             words = re.sub(r"[-_/+]+", " ", unquote(match["slug"])).strip()
-            if india_only and not country_from_location(words):
+            if india_only and city_in_url and not country_from_location(words):
                 continue
             postings[match[0]] = Posting(company.id, match[0], words, url)
         if not jobs_found:

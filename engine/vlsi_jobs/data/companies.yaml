@@ -1,22 +1,6 @@
 # Companies whose own career sites offer an open job feed.
 # Each entry returned live jobs when it was added (December 2026).
 companies:
-  - {id: intel, name: Intel, platform: workday, host: intel.wd1.myworkdayjobs.com, tenant: intel, site: External}
-  - {id: nvidia, name: NVIDIA, platform: workday, host: nvidia.wd5.myworkdayjobs.com, tenant: nvidia, site: NVIDIAExternalCareerSite}
-  - {id: broadcom, name: Broadcom, platform: workday, host: broadcom.wd1.myworkdayjobs.com, tenant: broadcom, site: External_Career}
-  - {id: cadence, name: Cadence, platform: workday, host: cadence.wd1.myworkdayjobs.com, tenant: cadence, site: External_Careers}
-  - {id: marvell, name: Marvell, platform: workday, host: marvell.wd1.myworkdayjobs.com, tenant: marvell, site: MarvellCareers}
-  - {id: nxp, name: NXP, platform: workday, host: nxp.wd116.myworkdayjobs.com, tenant: nxp, site: careers}
-  - {id: analog_devices, name: Analog Devices, platform: workday, host: analogdevices.wd1.myworkdayjobs.com, tenant: analogdevices, site: External}
-  - {id: globalfoundries, name: GlobalFoundries, platform: workday, host: globalfoundries.wd1.myworkdayjobs.com, tenant: globalfoundries, site: External}
-  - {id: micron, name: Micron, platform: workday, host: micron.wd1.myworkdayjobs.com, tenant: micron, site: External}
-  - {id: microchip, name: Microchip, platform: workday, host: microchiphr.wd5.myworkdayjobs.com, tenant: microchiphr, site: External}
-  - {id: sifive, name: SiFive, platform: workday, host: sifive.wd1.myworkdayjobs.com, tenant: sifive, site: sifivecareers}
-  - {id: silicon_labs, name: Silicon Labs, platform: workday, host: silabs.wd1.myworkdayjobs.com, tenant: silabs, site: siliconlabscareers}
-  - {id: lattice, name: Lattice Semiconductor, platform: workday, host: latticesemi.wd5.myworkdayjobs.com, tenant: latticesemi, site: latticesemiconductorscareers}
-  - {id: semtech, name: Semtech, platform: workday, host: semtech.wd1.myworkdayjobs.com, tenant: semtech, site: SemtechCareers}
-  - {id: allegro, name: Allegro MicroSystems, platform: workday, host: allegromicro.wd5.myworkdayjobs.com, tenant: allegromicro, site: allegrocareers}
-  - {id: cisco, name: Cisco, platform: workday, host: cisco.wd5.myworkdayjobs.com, tenant: cisco, site: Cisco_Careers}
   - {id: tenstorrent, name: Tenstorrent, platform: greenhouse, board: tenstorrent}
   - {id: astera_labs, name: Astera Labs, platform: greenhouse, board: asteralabs}
   - {id: samsung_semi, name: Samsung Semiconductor, platform: greenhouse, board: samsungsemiconductor}
@@ -33,6 +17,9 @@ companies:
   - {id: arm, name: Arm, platform: sitemap, sitemap: "https://careers.arm.com/sitemap.xml", job_url: "/job/(?P<slug>[^/]+/[^/]+)/\\d+/\\d+"}
   - {id: infineon, name: Infineon, platform: sitemap, sitemap: "https://jobs.infineon.com/careers/sitemap.xml?domain=infineon.com", job_url: "/careers/job/\\d+-(?P<slug>[^?]+)"}
   - {id: renesas, name: Renesas, platform: sitemap, sitemap: "https://jobs.renesas.com/vacanciessitemap.xml", job_url: "/job/(?P<slug>.+)-jid-\\d+"}
+  - {id: nvidia, name: NVIDIA, platform: sitemap, sitemap: "https://jobs.nvidia.com/careers/sitemap.xml?domain=nvidia.com", job_url: "/careers/job/\\d+-(?P<slug>[^?]+)"}
+  - {id: micron, name: Micron, platform: sitemap, sitemap: "https://careers.micron.com/careers/sitemap.xml?domain=micron.com", job_url: "/careers/job/\\d+-(?P<slug>[^?]+)"}
+  - {id: cisco, name: Cisco, platform: sitemap, sitemap: "https://careers.cisco.com/global/en/sitemap_index.xml", job_url: "/job/[A-Z0-9]+/(?P<slug>.+)", city_in_url: false}
 
 # Known gaps. Shown by `vlsi-jobs companies` so missing coverage is never hidden.
 unavailable:
@@ -45,3 +32,18 @@ unavailable:
   - {name: HCL, reason: no open feed found for India}
   - {name: Siemens EDA, reason: no open feed found}
   - {name: Sasken, reason: no open feed found}
+  # Workday puts bot protection in front of its career sites. The Workday connector works, but is
+  # only for companies that give us permission or an official feed.
+  - {name: Intel, reason: Workday's bot protection refuses automated clients}
+  - {name: Broadcom, reason: Workday's bot protection refuses automated clients}
+  - {name: Cadence, reason: Workday's bot protection refuses automated clients}
+  - {name: Marvell, reason: Workday's bot protection refuses automated clients}
+  - {name: NXP, reason: Workday's bot protection refuses automated clients}
+  - {name: Analog Devices, reason: Workday's bot protection refuses automated clients}
+  - {name: GlobalFoundries, reason: Workday's bot protection refuses automated clients}
+  - {name: Microchip, reason: Workday's bot protection refuses automated clients}
+  - {name: SiFive, reason: Workday's bot protection refuses automated clients}
+  - {name: Silicon Labs, reason: Workday's bot protection refuses automated clients}
+  - {name: Lattice Semiconductor, reason: Workday's bot protection refuses automated clients}
+  - {name: Semtech, reason: Workday's bot protection refuses automated clients}
+  - {name: Allegro MicroSystems, reason: Workday's bot protection refuses automated clients}

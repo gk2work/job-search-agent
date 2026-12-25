@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import ssl
 import time
 from collections import defaultdict
@@ -13,14 +14,13 @@ import httpx
 import truststore
 from protego import Protego
 
+log = logging.getLogger(__name__)
+
 USER_AGENT = "vlsi-job-engine/0.1"
 MAX_COOL_DOWN = 120.0
-MAX_INTERVAL = 10.0
 
-# Seconds between requests. Workday was measured in December 2026: it accepts about one
-# request every 2.5 seconds from one address and answers 429 to anything faster.
-PACE = {"myworkdayjobs.com": 3.0}
-DEFAULT_PACE = 0.5
+# Seconds between requests to one platform.
+PACE = 0.5
 
 
 def _platform(url: str) -> str:
@@ -61,7 +61,8 @@ class PoliteClient:
             headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
         )
         self._interval, self._retries, self._cool_down = interval, retries, cool_down
-        self._slowdown: dict[str, float] = defaultdict(lambda: 1.0)
+        self._refusals: dict[str, int] = defaultdict(int)  # in a row, per platform
+        self._challenged: set[str] = set()  # platforms that asked for proof of a human
         self._resume_at: dict[str, float] = defaultdict(float)
         self._turn: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self._robots: dict[str, Protego] = {}
@@ -99,23 +100,39 @@ class PoliteClient:
         headers = {"Accept": accept} if accept else None
         for attempt in range(self._retries + 1):
             await self._wait_turn(platform)
+            if platform in self._challenged:
+                raise Blocked(f"{platform} asks for proof of a human visitor")
             try:
                 response = await (
                     self._http.get(url, headers=headers) if body is None else self._http.post(url, json=body)
                 )
             except httpx.HTTPError as exc:
+                log.info("%s %s", type(exc).__name__, url)
                 if attempt == self._retries:
                     raise FetchError(f"{type(exc).__name__}: {url}") from exc
                 delay = 2.0**attempt
             else:
+                log.debug("%s %s", response.status_code, url)
+                if response.headers.get("cf-mitigated") == "challenge":
+                    # Bot protection, whatever the status code says. Waiting and asking again
+                    # would be working around it, so nothing more is sent to this platform.
+                    self._challenged.add(platform)
+                    raise Blocked(f"{platform} asks for proof of a human visitor")
                 if response.status_code != 429 and response.status_code < 500:
+                    self._refusals[platform] = 0
                     return response
                 if attempt == self._retries:
                     raise FetchError(f"{response.status_code} from {url}")
                 retry_after = response.headers.get("retry-after", "")
-                self._slowdown[platform] *= 1.25  # refused, so stay slower for the rest of the run
-                delay = float(retry_after) if retry_after.isdigit() else self._cool_down * 2**attempt
-            self._pause(platform, min(delay, MAX_COOL_DOWN))
+                delay = (
+                    float(retry_after)
+                    if retry_after.isdigit()
+                    else self._cool_down * 2 ** self._refusals[platform]
+                )
+            self._refusals[platform] += 1
+            delay = min(delay, MAX_COOL_DOWN)
+            log.info("%s is refusing or failing; waiting %.0f s", platform, delay)
+            self._pause(platform, delay)
         raise AssertionError("unreachable")
 
     def _pause(self, platform: str, seconds: float) -> None:
@@ -127,8 +144,8 @@ class PoliteClient:
             # Checked again after sleeping, since another request may have been refused meanwhile.
             while (wait := self._resume_at[platform] - time.monotonic()) > 0:
                 await asyncio.sleep(wait)
-            pace = PACE.get(platform, DEFAULT_PACE) if self._interval is None else self._interval
-            self._resume_at[platform] = time.monotonic() + min(pace * self._slowdown[platform], MAX_INTERVAL)
+            pace = PACE if self._interval is None else self._interval
+            self._resume_at[platform] = time.monotonic() + pace
 
     async def _check_robots(self, url: str) -> None:
         parts = urlsplit(url)

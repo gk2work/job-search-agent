@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from .classify import classify, is_plausible_title
@@ -95,12 +96,17 @@ async def refresh_company(
 
 
 async def refresh(
-    store: Store, companies: list[Company], *, india_only: bool = True, on_done=lambda report: None
+    store: Store,
+    companies: list[Company],
+    *,
+    india_only: bool = True,
+    on_done: Callable[[Report], None] = lambda report: None,
+    client: PoliteClient | None = None,
 ) -> list[Report]:
-    async with PoliteClient() as client:
+    async with client or PoliteClient() as shared:
 
         async def run(company: Company) -> Report:
-            report = await refresh_company(client, store, company, india_only)
+            report = await refresh_company(shared, store, company, india_only)
             on_done(report)
             return report
 

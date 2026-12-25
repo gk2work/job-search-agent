@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import sys
 
 from .classify import classify
@@ -27,6 +28,9 @@ def _show(report: Report) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vlsi-jobs")
     parser.add_argument("--db", default="sqlite:///jobs.db", help="database URL")
+    parser.add_argument(
+        "-v", "--verbose", action="count", default=0, help="show waits; -vv shows every request"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("refresh", help="collect jobs from company career sites")
     p.add_argument("--company", action="append", help="company id; repeat for several (default: all)")
@@ -42,6 +46,10 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("companies", help="show covered companies and known gaps")
     commands.add_parser("reclassify", help="re-sort stored jobs after editing the knowledge base")
     args = parser.parse_args(argv)
+    logging.basicConfig(format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("vlsi_jobs").setLevel(
+        [logging.WARNING, logging.INFO, logging.DEBUG][min(args.verbose, 2)]
+    )
 
     companies, unavailable = load_companies()
     if args.command == "companies":

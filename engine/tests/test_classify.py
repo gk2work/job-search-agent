@@ -90,5 +90,5 @@ def test_company_entries_are_complete():
     }
     assert len({c.id for c in companies}) == len(companies)
     for company in companies:
-        assert company.options.keys() == needed[company.platform], company.id
+        assert company.options.keys() - {"city_in_url"} == needed[company.platform], company.id
     assert all(gap["reason"] for gap in unavailable)
