@@ -1,4 +1,5 @@
-// The confirmed profile stays in this browser. The server keeps nothing.
+// Without an account, the confirmed profile stays in this browser and the server keeps nothing.
+// After signing in it moves to the account, and this copy is removed.
 const KEY = 'vlsi-profile-v1'
 
 export function loadProfile() {
@@ -25,4 +26,10 @@ export function deleteProfile() {
   } catch {
     // Nothing was stored.
   }
+}
+
+export function sameProfile(a, b) {
+  const text = (p) =>
+    JSON.stringify([p.years, ...[p.domains, p.cities, p.skills].map((list) => [...list].sort())])
+  return text(a) === text(b)
 }

@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
-import { findJobs } from './api'
+import { findJobs, trackJob } from './api'
+import Problem from './Problem'
+import { go } from './route'
+import { STATUSES } from './statuses'
+import { useAction } from './useAction'
 
 const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -15,7 +19,33 @@ function Skills({ label, names }) {
   )
 }
 
-function Job({ job }) {
+function Save({ job, user, guard, onSignIn }) {
+  const [tracked, setTracked] = useState(job.tracked)
+  const { busy, error, run } = useAction()
+
+  if (user && tracked)
+    return (
+      <p className="row" role="status">
+        <a href="#/tracker">In your tracker: {STATUSES[tracked.status]}</a>
+      </p>
+    )
+  return (
+    <>
+      <div className="row">
+        <button
+          disabled={busy}
+          aria-label={`Save ${job.title}`}
+          onClick={() => (user ? run(async () => setTracked(await guard(trackJob({ job: job.id })))) : onSignIn('jobs'))}
+        >
+          Save
+        </button>
+      </div>
+      <Problem>{error}</Problem>
+    </>
+  )
+}
+
+function Job({ job, user, guard, onSignIn }) {
   return (
     <li>
       <p className={`fit ${job.band}`}>
@@ -55,13 +85,15 @@ function Job({ job }) {
           ))}
         </p>
       )}
+      <Save job={job} user={user} guard={guard} onSignIn={onSignIn} />
     </li>
   )
 }
 
-export default function Jobs({ options, profile, onEdit, onForget }) {
+export default function Jobs({ options, profile, user, guard, onSignIn, onEdit, onForget }) {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
+  const forget = useAction()
 
   useEffect(() => {
     let current = true
@@ -86,16 +118,15 @@ export default function Jobs({ options, profile, onEdit, onForget }) {
       </p>
       <div className="actions">
         <button onClick={onEdit}>Edit profile</button>
-        <button className="link" onClick={onForget}>
+        {user?.alerts !== 'daily' && user?.alerts !== 'weekly' && (
+          <button onClick={() => (user ? go('account') : onSignIn('account'))}>Email me new matches</button>
+        )}
+        <button className="link" disabled={forget.busy} onClick={() => forget.run(onForget)}>
           Delete my profile
         </button>
       </div>
 
-      {error && (
-        <p className="message bad" role="alert">
-          {error}
-        </p>
-      )}
+      <Problem>{error || forget.error}</Problem>
       {result?.total === 0 && (
         <p className="message warn">
           Nothing matches right now. Try adding a nearby domain or removing the city filter.
@@ -112,8 +143,8 @@ export default function Jobs({ options, profile, onEdit, onForget }) {
             <p className="message warn">Your profile has no skills. Add some to get a more useful order.</p>
           )}
           <ul className="jobs">
-            {result.jobs.map((job, i) => (
-              <Job key={job.url ?? i} job={job} />
+            {result.jobs.map((job) => (
+              <Job key={job.id} job={job} user={user} guard={guard} onSignIn={onSignIn} />
             ))}
           </ul>
         </>

@@ -4,7 +4,7 @@ Collects open jobs from chip companies' own career sites and sorts them into VLS
 RTL, verification, physical design, STA, DFT, analog, layout and more.
 
 It also reads a CV, drafts a profile from it and ranks open jobs against that profile, with the
-reasons. The website is in `../web`; the older app in `../app` and `../backend` is separate.
+reasons. People can track applications and get new matches by email. The website is in `../web`; the older app in `../app` and `../backend` is separate.
 
 ## Run it
 
@@ -35,7 +35,40 @@ uv run vlsi-jobs serve      # then open http://127.0.0.1:8000
 
 While changing the website, run `npm run dev` in `../web` beside `vlsi-jobs serve`.
 
-It has no accounts or limits on repeated uploads yet, so do not put it on the public internet.
+Sign-in codes and job alerts are printed in this terminal until a mail server is set (see below).
+
+## Accounts, tracker and alerts
+
+The site works without an account. Signing in, with a code sent by email instead of a password, adds
+a tracker for applications and new matches by email.
+
+People's data is in `people.db`, apart from the jobs in `jobs.db`: email address, confirmed profile,
+tracked jobs and alert choice. CVs are never kept. Sign-in codes and sessions are stored only as
+hashes. In their account a person can download everything or delete it, which removes every row about
+them. The website's privacy page says the same; **change it whenever what is stored changes.**
+
+Send alerts after collecting jobs, once a day:
+
+```bash
+uv run vlsi-jobs refresh; uv run --env-file .env vlsi-jobs alerts
+```
+
+An alert lists up to 10 strong or good matches found since the last one, and is not sent when there
+are none. People choose daily or weekly; it is off until they ask for it. Nothing here runs by
+itself, so schedule that line with cron or your host's scheduler. It also clears expired codes.
+
+To send real email, copy `.env.example` to `.env` and fill it in.
+
+### Before making it public
+
+- Set everything in `.env.example`. The server refuses to start on a public address without https, a
+  mail server and a contact address.
+- Put a web server that handles https (such as Caddy) in front, on the same machine. Run one
+  server process: limits on uploads and sign-ins are counted in its memory.
+- Turn off or shorten that web server's access log, or mention it on the privacy page.
+- Back up `people.db`, delete old backups on a schedule, and say on the privacy page how long they last.
+- Have someone check the privacy page against the law that applies, such as India's Digital Personal
+  Data Protection Act, and have someone other than its author review the security.
 
 ## Reading a CV
 
@@ -45,7 +78,8 @@ It has no accounts or limits on repeated uploads yet, so do not put it on the pu
    than projects, projects more than a skills list, and the current job more than earlier ones.
 3. **Draft.** The profile has domains with the CV lines behind them, years of experience from the
    job dates, skills and city. If two domains tie, or there is no chip work, it says so.
-4. **Confirm.** The person corrects the draft. The result is saved only in their browser.
+4. **Confirm.** The person corrects the draft. The result is saved only in their browser, or in their
+   account if they have one.
 
 `vlsi_jobs/data/skills.yaml` lists the skills it knows.
 

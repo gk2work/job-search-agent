@@ -1,38 +1,15 @@
 import pytest
+from conftest import add_job
 from cv_files import docx, pdf
-from fastapi.testclient import TestClient
 
 from vlsi_jobs import api
 from vlsi_jobs.classify import classify
 from vlsi_jobs.cv.read import MAX_BYTES
 from vlsi_jobs.models import Posting
-from vlsi_jobs.store import Store
 
 CV = "DFT Engineer\nExperience\nDFT Engineer, Example Semi, Jan 2024 - Present\n" + (
     "Inserted scan with Tessent, generated ATPG patterns and simulated MBIST for a networking chip. " * 3
 )
-
-
-@pytest.fixture
-def store(tmp_path):
-    store = Store(f"sqlite:///{tmp_path}/jobs.db")
-    for i, (title, location, years) in enumerate(
-        [
-            ("DFT Engineer", "Bangalore, India", (2, 5)),
-            ("Senior DFT Engineer", "Hyderabad, India", (8, None)),
-            ("DFT Engineer II", "Pune, India", (None, None)),
-            ("RTL Design Engineer", "Bengaluru, India", (1, 3)),
-        ]
-    ):
-        posting = Posting("arm", str(i), title, f"https://jobs.test/{i}", location, "IN", None, title)
-        store.save(posting, classify(title), years)
-    return store
-
-
-@pytest.fixture
-def client(store):
-    with TestClient(api.create_app(store)) as client:
-        yield client
 
 
 @pytest.mark.parametrize("make", [pdf, docx])
@@ -73,6 +50,16 @@ def test_jobs_follow_the_confirmed_profile(client):
     }
 
 
+def test_the_same_advert_in_two_cities_is_found_in_both(client, store):
+    for i, city in enumerate(["Noida", "Chennai"]):
+        add_job(store, f"twin{i}", "DFT Engineer, Twin", f"{city}, India")
+    for city in ["Noida / Delhi NCR", "Chennai"]:
+        search = {"domains": ["dft"], "years": 3, "cities": [city]}
+        assert [j["title"] for j in client.post("/api/jobs", json=search).json()["jobs"]] == [
+            "DFT Engineer, Twin"
+        ]
+
+
 def test_jobs_come_ranked_with_reasons(client, store):
     text = "Insert scan and run ATPG with Tessent."
     for i, url in [("a", "https://jobs.test/a"), ("b", "https://jobs.test/b"), ("c", "javascript:alert(1)")]:
@@ -101,3 +88,22 @@ def test_jobs_come_ranked_with_reasons(client, store):
 )
 def test_bad_searches_are_refused(client, search):
     assert client.post("/api/jobs", json=search).status_code == 422
+
+
+def test_a_bad_search_is_explained_in_words(client):
+    response = client.post("/api/jobs", json={"domains": ["plumbing"], "years": 1})
+    assert response.json()["detail"] == "Unknown choice: plumbing"
+
+
+def test_repeated_uploads_are_limited(client, monkeypatch):
+    monkeypatch.setattr(api, "CVS_PER_HOUR", 2)
+    assert [client.post("/api/cv", content=b"x").status_code for _ in range(3)] == [422, 422, 429]
+
+
+def test_oversized_and_foreign_requests_are_refused(client):
+    assert client.post("/api/jobs", content=b" " * (api.MAX_JSON + 1)).status_code == 413
+    assert client.post("/api/jobs", content=iter([b"{}"])).status_code == 413  # size not stated
+    for site, status in [("cross-site", 403), ("same-site", 403), ("same-origin", 200)]:
+        headers = {"Sec-Fetch-Site": site}
+        search = {"domains": ["dft"], "years": 3}
+        assert client.post("/api/jobs", json=search, headers=headers).status_code == status

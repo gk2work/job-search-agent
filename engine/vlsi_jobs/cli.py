@@ -5,8 +5,11 @@ import asyncio
 import logging
 import sys
 
+from .accounts import Accounts
+from .alerts import send_alerts
 from .classify import classify
 from .experience import parse_experience
+from .mail import BadSettings, Mailer, Settings
 from .pipeline import Report, refresh
 from .store import Store
 from .taxonomy import load_companies, load_taxonomy
@@ -29,6 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vlsi-jobs")
     parser.add_argument("--db", default="sqlite:///jobs.db", help="database URL")
     parser.add_argument(
+        "--people-db", default="sqlite:///people.db", help="database URL for accounts and tracked jobs"
+    )
+    parser.add_argument(
         "-v", "--verbose", action="count", default=0, help="show waits; -vv shows every request"
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -44,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit", type=int, default=20)
     p = commands.add_parser("serve", help="run the website on this computer")
     p.add_argument("--port", type=int, default=8000)
+    commands.add_parser("alerts", help="email people the new jobs that fit them; run after refresh")
     commands.add_parser("stats", help="count open jobs by domain")
     commands.add_parser("companies", help="show covered companies and known gaps")
     commands.add_parser("reclassify", help="re-sort stored jobs after editing the knowledge base")
@@ -76,12 +83,23 @@ def main(argv: list[str] | None = None) -> int:
         names = {k: d.name for k, d in load_taxonomy().domains.items()}
         for row in store.counts():
             print(f"{names.get(row.domain, row.status):38} {row.total:5}   India {row.india}")
-    elif args.command == "serve":
+    elif args.command in ("serve", "alerts"):
+        try:
+            settings = Settings.from_env(port=getattr(args, "port", 8000))
+        except BadSettings as exc:
+            parser.error(str(exc))
+        accounts, mailer = Accounts(args.people_db), Mailer(settings)
+        if args.command == "alerts":
+            done = send_alerts(store, accounts, mailer, settings)
+            print(f"{done.sent} sent, {done.nothing_new} had nothing new, {done.failed} failed")
+            return 1 if done.failed else 0
         import uvicorn
 
         from .api import create_app
 
-        uvicorn.run(create_app(store), host="127.0.0.1", port=args.port)
+        # No access log: it would record who visited and when.
+        app = create_app(store, accounts, mailer, settings)
+        uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False)
     else:
         domains = [args.domain] if args.domain else None
         found = store.search(domains=domains, country=args.country, years=args.years, limit=args.limit)

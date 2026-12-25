@@ -1,62 +1,169 @@
 import { useEffect, useRef, useState } from 'react'
-import { getOptions } from './api'
+import Account from './Account'
+import { dropProfile, getMe, getOptions, putProfile, signOut } from './api'
+import ChooseProfile from './ChooseProfile'
 import Confirm from './Confirm'
 import Jobs from './Jobs'
-import { deleteProfile, loadProfile, saveProfile } from './storage'
+import Privacy from './Privacy'
+import { go, useRoute } from './route'
+import SignIn from './SignIn'
+import StopAlerts from './StopAlerts'
+import { deleteProfile, loadProfile, sameProfile, saveProfile } from './storage'
+import Tracker from './Tracker'
 import Upload from './Upload'
 
 const STEPS = [
   ['upload', 'Upload'],
-  ['confirm', 'Check profile'],
+  ['profile', 'Check profile'],
   ['jobs', 'See jobs'],
 ]
+const PAGES = ['upload', 'profile', 'jobs', 'tracker', 'sign-in', 'account', 'privacy', 'stop-alerts']
 
 export default function App() {
+  const [page, detail] = useRoute()
   const [options, setOptions] = useState(null)
+  const [me, setMe] = useState(null) // { user, contact } once loaded
   const [error, setError] = useState('')
-  const [profile, setProfile] = useState(loadProfile)
+  const [local, setLocal] = useState(loadProfile) // used only when signed out
   const [draft, setDraft] = useState(null) // what the CV reader suggested
-  const [step, setStep] = useState(() => (loadProfile() ? 'jobs' : 'upload'))
+  const [unconfirmed, setUnconfirmed] = useState(false) // a CV was read since the last confirmed profile
+  const [clash, setClash] = useState(null) // a different profile was in this browser at sign-in
+  const [after, setAfter] = useState('jobs') // where to go after signing in
   const main = useRef(null)
-  const firstStep = useRef(true)
+  const shown = useRef(null)
+
+  const user = me?.user ?? null
+  const profile = user ? user.profile : local
+
+  let view = PAGES.includes(page) ? page : profile ? 'jobs' : 'upload'
+  if (view === 'jobs' && !profile) view = 'upload'
+  if (view === 'account' && !user) view = 'sign-in'
+  if (view === 'sign-in' && user) view = clash ? 'choose' : 'account'
+  const ready = options && me
 
   useEffect(() => {
-    getOptions().then(setOptions, (e) => setError(e.message))
+    Promise.all([getOptions(), getMe()]).then(
+      ([found, who]) => {
+        setOptions(found)
+        setMe(who)
+      },
+      (e) => setError(e.message),
+    )
   }, [])
 
   useEffect(() => {
-    if (firstStep.current) {
-      firstStep.current = false
-      return
-    }
+    if (!ready || shown.current === view) return
+    const first = shown.current === null
+    shown.current = view
+    if (first) return
     window.scrollTo(0, 0)
     main.current?.querySelector('h1')?.focus()
-  }, [step])
+  }, [view, ready])
 
-  function confirm(confirmed) {
-    saveProfile(confirmed)
-    setProfile(confirmed)
-    setStep('jobs')
-  }
+  const changeUser = (change) => setMe((m) => ({ ...m, user: m.user && { ...m.user, ...change } }))
 
-  function forget() {
+  function clear() {
     deleteProfile()
-    setProfile(null)
+    setLocal(null)
     setDraft(null)
-    setStep('upload')
+    setUnconfirmed(false)
+    setClash(null)
+    setMe((m) => ({ ...m, user: null }))
   }
+
+  // For calls that need an account: when the session has ended, show the sign-in page.
+  const guard = (promise) =>
+    promise.catch((e) => {
+      if (e.status === 401) {
+        setMe((m) => ({ ...m, user: null }))
+        askToSignIn(view)
+      }
+      throw e
+    })
+
+  function askToSignIn(then) {
+    setAfter(then)
+    go('sign-in')
+  }
+
+  async function keep(chosen) {
+    await guard(putProfile(chosen))
+    changeUser({ profile: chosen })
+  }
+
+  async function confirm(confirmed) {
+    if (user) {
+      await keep(confirmed)
+    } else {
+      saveProfile(confirmed)
+      setLocal(confirmed)
+    }
+    setUnconfirmed(false)
+    go('jobs')
+  }
+
+  async function forget() {
+    if (user) {
+      await guard(dropProfile())
+      changeUser({ profile: null, alerts: 'off' })
+    }
+    deleteProfile()
+    setLocal(null)
+    setDraft(null)
+    go('upload')
+  }
+
+  function forgetLocal() {
+    deleteProfile()
+    setLocal(null)
+    setClash(null)
+  }
+
+  async function signedIn(found) {
+    if (local && !found.profile) {
+      await putProfile(local)
+      found = { ...found, profile: local }
+    }
+    const differs = local && !sameProfile(local, found.profile)
+    if (!differs) forgetLocal()
+    setClash(differs ? local : null)
+    setMe((m) => ({ ...m, user: found }))
+    if (!differs) go(after)
+  }
+
+  const inSteps = STEPS.some(([id]) => id === view)
 
   return (
     <>
       <header className="bar">
-        <span className="brand">VLSI jobs</span>
-        <ol className="steps" aria-label="Progress">
-          {STEPS.map(([id, label]) => (
-            <li key={id} aria-current={id === step ? 'step' : undefined}>
-              {label}
-            </li>
-          ))}
-        </ol>
+        <a className="brand" href="#/">
+          VLSI jobs
+        </a>
+        {ready && (
+          <nav aria-label="Main">
+            {profile && (
+              <a href="#/jobs" aria-current={view === 'jobs' ? 'page' : undefined}>
+                Jobs
+              </a>
+            )}
+            <a href="#/tracker" aria-current={view === 'tracker' ? 'page' : undefined}>
+              Tracker
+            </a>
+            {user ? (
+              <a href="#/account" aria-current={view === 'account' ? 'page' : undefined}>
+                Account
+              </a>
+            ) : (
+              <a
+                href="#/sign-in"
+                aria-current={view === 'sign-in' ? 'page' : undefined}
+                onClick={() => setAfter(view === 'tracker' ? 'tracker' : 'jobs')}
+              >
+                Sign in
+              </a>
+            )}
+          </nav>
+        )}
       </header>
       <main ref={main}>
         {error && (
@@ -64,32 +171,90 @@ export default function App() {
             {error}
           </p>
         )}
-        {options && step === 'upload' && (
+        {ready && inSteps && view !== 'jobs' && (
+          <ol className="steps" aria-label="Progress">
+            {STEPS.map(([id, label]) => (
+              <li key={id} aria-current={id === view ? 'step' : undefined}>
+                {label}
+              </li>
+            ))}
+          </ol>
+        )}
+        {ready && view === 'upload' && (
           <Upload
+            signedIn={Boolean(user)}
             onRead={(read) => {
               setDraft(read)
-              setProfile(null)
-              setStep('confirm')
+              setUnconfirmed(true)
+              go('profile')
             }}
             onSkip={() => {
               setDraft(null)
-              setStep('confirm')
+              setUnconfirmed(false)
+              go('profile')
             }}
           />
         )}
-        {options && step === 'confirm' && (
+        {ready && view === 'profile' && (
           <Confirm
             options={options}
             draft={draft}
-            saved={profile}
+            saved={unconfirmed ? null : profile}
             onConfirm={confirm}
-            onBack={() => setStep('upload')}
+            onBack={() => go('upload')}
           />
         )}
-        {options && step === 'jobs' && (
-          <Jobs options={options} profile={profile} onEdit={() => setStep('confirm')} onForget={forget} />
+        {ready && view === 'jobs' && (
+          <Jobs
+            options={options}
+            profile={profile}
+            user={user}
+            guard={guard}
+            onSignIn={askToSignIn}
+            onEdit={() => go('profile')}
+            onForget={forget}
+          />
+        )}
+        {ready && view === 'tracker' && (
+          <Tracker key={user?.email} user={user} guard={guard} onSignIn={() => askToSignIn('tracker')} />
+        )}
+        {ready && view === 'sign-in' && <SignIn hasProfile={Boolean(local)} onSignedIn={signedIn} />}
+        {ready && view === 'choose' && (
+          <ChooseProfile
+            options={options}
+            here={clash}
+            account={user.profile}
+            onChoose={async (chosen) => {
+              if (chosen === clash) await keep(chosen)
+              forgetLocal()
+              go(after)
+            }}
+          />
+        )}
+        {ready && view === 'account' && (
+          <Account
+            user={user}
+            guard={guard}
+            onAlerts={(alerts) => changeUser({ alerts })}
+            onSignOut={async () => {
+              await signOut()
+              clear()
+              go('')
+            }}
+            onDeleted={() => {
+              clear()
+              go('')
+            }}
+          />
+        )}
+        {ready && view === 'privacy' && <Privacy contact={me.contact} />}
+        {ready && view === 'stop-alerts' && (
+          <StopAlerts token={detail} onStopped={() => changeUser({ alerts: 'off' })} />
         )}
       </main>
+      <footer>
+        <a href="#/privacy">Privacy: what we keep, and how to delete it</a>
+      </footer>
     </>
   )
 }

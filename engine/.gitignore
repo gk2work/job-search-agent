@@ -13,3 +13,4 @@ eval/snapshot*.jsonl
 eval/reviews/*
 !eval/reviews/claude-*/
 !eval/reviews/claude-*/*.csv
+*.db-journal

@@ -3,7 +3,7 @@ import { readCv } from './api'
 
 const MAX_BYTES = 5 * 1024 * 1024
 
-export default function Upload({ onRead, onSkip }) {
+export default function Upload({ signedIn, onRead, onSkip }) {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [over, setOver] = useState(false)
@@ -72,8 +72,8 @@ export default function Upload({ onRead, onSkip }) {
       )}
 
       <p className="quiet">
-        We read your CV once to suggest a profile, and don’t keep the file. Your profile is saved only in
-        this browser.
+        We read your CV once to suggest a profile, and don’t keep the file. Your profile is saved{' '}
+        {signedIn ? 'in your account' : 'only in this browser'}.
       </p>
       <button className="link" onClick={onSkip} disabled={Boolean(busy)}>
         Fill in a profile without a CV

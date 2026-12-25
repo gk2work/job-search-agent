@@ -1,4 +1,4 @@
-"""The website's API. CVs are read in memory and never stored or logged."""
+"""The website's API. CVs are read in memory and never stored or logged. See people.py for accounts."""
 
 from __future__ import annotations
 
@@ -9,27 +9,29 @@ from pathlib import Path
 import anyio
 import anyio.to_process
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
 
+from .accounts import Accounts
 from .cv.profile import build_profile
 from .cv.read import MAX_BYTES, UnreadableCV, read_cv
-from .match import Match, merge_repeats, rank
+from .limits import Limiter, visitor
+from .mail import Mailer, Settings
+from .match import Match
+from .people import people_router
 from .places import CITIES, find_cities
+from .search import Search, find_matches, safe_link
 from .store import Store
 from .taxonomy import load_companies, load_skills, load_taxonomy
 
 READ_SECONDS = 20
 READERS = 2  # CVs read at the same time
 MAX_JOBS = 100
+MAX_JSON = 64 * 1024  # everything except a CV is small
+CVS_PER_HOUR = 30  # from one visitor, as are the limits below
+SEARCHES_PER_MINUTE = 60
 WEBSITE = Path(__file__).parent.parent.parent / "web" / "dist"
-
-
-class Search(BaseModel):
-    domains: list[str] = Field(min_length=1, max_length=5)
-    years: float = Field(ge=0, le=45)
-    cities: list[str] = Field(default=[], max_length=len(CITIES))  # none means anywhere in India
-    skills: list[str] = Field(default=[], max_length=200)
 
 
 def draft_profile(data: bytes) -> dict:
@@ -38,11 +40,6 @@ def draft_profile(data: bytes) -> dict:
         return build_profile(read_cv(data)).as_dict()
     except UnreadableCV as exc:
         return {"error": str(exc)}
-
-
-def safe_link(url: str) -> str | None:
-    """Employers' text is untrusted: only ordinary web links reach the page."""
-    return url if url.startswith("https://") else None
 
 
 async def _body(request: Request) -> bytes:
@@ -57,21 +54,48 @@ async def _body(request: Request) -> bytes:
     return bytes(data)
 
 
-def create_app(store: Store) -> FastAPI:
+def _refusal(request: Request) -> JSONResponse | None:
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+    # Another website may not act as a signed-in visitor. Every current browser sends this header.
+    if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+        return JSONResponse({"detail": "This request came from another website."}, 403)
+    if request.url.path != "/api/cv":
+        size = request.headers.get("content-length", "0")
+        if "transfer-encoding" in request.headers or not size.isdecimal() or int(size) > MAX_JSON:
+            return JSONResponse({"detail": "This request is too large."}, 413)
+    return None
+
+
+def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Settings) -> FastAPI:
     app = FastAPI(title="VLSI jobs", docs_url=None, redoc_url=None, openapi_url=None)
     readers = anyio.CapacityLimiter(READERS)
     taxonomy = load_taxonomy()
-    skill_names = {s.name for s in load_skills()}
     company_names = {c.id: c.name for c in load_companies()[0]}
+
+    limiter = Limiter()
+
+    def limit(request: Request, action: str, most: int, seconds: int) -> None:
+        who = visitor(request.client.host if request.client else None)
+        if not limiter.allow(action, who, most, seconds):
+            raise HTTPException(429, "That’s a lot of requests in a short time. Please try again later.")
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # One sentence, and without repeating what was sent.
+        reason = exc.errors()[0]["msg"].removeprefix("Value error, ")
+        return JSONResponse({"detail": reason}, 422)
 
     @app.middleware("http")
     async def headers(request: Request, call_next) -> Response:
-        response = await call_next(request)
+        response = _refusal(request) or await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
         )
+        if settings.secure:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -89,6 +113,7 @@ def create_app(store: Store) -> FastAPI:
 
     @app.post("/api/cv")
     async def cv(request: Request) -> dict:
+        limit(request, "cv", CVS_PER_HOUR, 3600)
         data = await _body(request)
         profile = None
         with anyio.move_on_after(READ_SECONDS):
@@ -104,35 +129,28 @@ def create_app(store: Store) -> FastAPI:
             raise HTTPException(422, profile["error"])
         return profile
 
+    people, who_is = people_router(store, accounts, mailer, settings, limit, company_names)
+    app.include_router(people)
+
     @app.post("/api/jobs")
-    def jobs(search: Search) -> dict:
-        unknown = (
-            set(search.domains) - taxonomy.domains.keys()
-            | set(search.cities) - CITIES.keys()
-            | set(search.skills) - skill_names
-        )
-        if unknown:
-            raise HTTPException(422, f"Unknown choice: {', '.join(sorted(unknown))}")
-        wanted, places = set(search.domains), set(search.cities)
-        rows = [
-            row
-            for row in store.search(country="IN", limit=None)
-            if (row.domain in wanted or wanted & set(row.secondary_domains))
-            and (not places or places & set(find_cities(row.location)))
-        ]
-        ranked, left_out = rank(
-            rows, domains=wanted, skills=set(search.skills), years=search.years, today=date.today()
-        )
-        entries = merge_repeats(ranked)
+    def jobs(search: Search, request: Request) -> dict:
+        limit(request, "jobs", SEARCHES_PER_MINUTE, 60)
+        rows = store.search(country="IN", limit=None, repeats=True)
+        entries, left_out = find_matches(rows, search, date.today())
+        user = who_is(request)
+        tracked = {(t.company_id, t.external_id): t for t in accounts.tracked(user.id)} if user else {}
         return {
             "total": len(entries),
             "left_out": left_out,
-            "jobs": [entry(match, adverts) for match, adverts in entries[:MAX_JOBS]],
+            "jobs": [entry(match, adverts, tracked) for match, adverts in entries[:MAX_JOBS]],
         }
 
-    def entry(match: Match, adverts: list) -> dict:
+    def entry(match: Match, adverts: list, tracked: dict) -> dict:
         row = adverts[0]
+        mine = next((t for a in adverts if (t := tracked.get((a.company_id, a.external_id)))), None)
         return {
+            "id": row.id,
+            "tracked": mine and {"id": mine.id, "status": mine.status},
             "title": row.title,
             "company": company_names.get(row.company_id, row.company_id),
             "cities": list(dict.fromkeys(c for a in adverts for c in find_cities(a.location))),

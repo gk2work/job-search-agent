@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Problem from './Problem'
+import { useAction } from './useAction'
 
 const MAX_DOMAINS = 5
 const SECTIONS = {
@@ -46,6 +48,7 @@ function Intro({ draft }) {
 export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
   const [form, setForm] = useState(() => start(draft, saved))
   const [tried, setTried] = useState(false)
+  const { busy, error, run } = useAction()
   const set = (change) => setForm((f) => ({ ...f, ...change }))
 
   const suggested = draft?.domains ?? []
@@ -63,7 +66,7 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
     setTried(true)
     if (noDomain) document.getElementById('domains').focus()
     else if (badYears) document.getElementById('years').focus()
-    else onConfirm({ ...form, years })
+    else run(() => onConfirm({ ...form, years }))
   }
 
   return (
@@ -209,8 +212,9 @@ export default function Confirm({ options, draft, saved, onConfirm, onBack }) {
         </select>
       </fieldset>
 
+      <Problem>{error}</Problem>
       <div className="actions">
-        <button className="primary" type="submit">
+        <button className="primary" type="submit" disabled={busy}>
           Show jobs
         </button>
         <button className="link" type="button" onClick={onBack}>

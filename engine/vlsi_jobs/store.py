@@ -151,12 +151,17 @@ class Store:
         country: str | None = None,
         years: float | None = None,
         limit: int | None = 20,
+        repeats: bool = False,
     ) -> list[sa.Row]:
-        """Open jobs, newest first, with repeat adverts removed."""
-        newest = (
-            sa.select(sa.func.max(jobs.c.id)).where(jobs.c.closed_at.is_(None)).group_by(jobs.c.fingerprint)
-        )
-        query = sa.select(jobs).where(jobs.c.id.in_(newest), jobs.c.status == "classified")
+        """Open jobs, newest first. Repeat adverts are removed unless asked for."""
+        query = sa.select(jobs).where(jobs.c.closed_at.is_(None), jobs.c.status == "classified")
+        if not repeats:
+            newest = (
+                sa.select(sa.func.max(jobs.c.id))
+                .where(jobs.c.closed_at.is_(None))
+                .group_by(jobs.c.fingerprint)
+            )
+            query = query.where(jobs.c.id.in_(newest))
         if domains:
             query = query.where(jobs.c.domain.in_(domains))
         if country:
@@ -166,6 +171,19 @@ class Store:
         query = query.order_by(jobs.c.posted_on.desc().nulls_last(), jobs.c.id.desc()).limit(limit)
         with self.engine.connect() as db:
             return list(db.execute(query))
+
+    def job(self, job_id: int) -> sa.Row | None:
+        with self.engine.connect() as db:
+            return db.execute(sa.select(jobs).where(jobs.c.id == job_id)).one_or_none()
+
+    def still_open(self, adverts: list[tuple[str, str]]) -> set[tuple[str, str]]:
+        """Which of these (company_id, external_id) pairs are still advertised."""
+        key = sa.tuple_(jobs.c.company_id, jobs.c.external_id)
+        query = sa.select(jobs.c.company_id, jobs.c.external_id).where(
+            key.in_(adverts), jobs.c.closed_at.is_(None)
+        )
+        with self.engine.connect() as db:
+            return {tuple(row) for row in db.execute(query)} if adverts else set()
 
     def counts(self) -> list[sa.Row]:
         india = sa.func.sum(sa.case((jobs.c.country == "IN", 1), else_=0)).label("india")
