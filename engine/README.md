@@ -182,7 +182,7 @@ uv run pytest
 uv run ruff check .
 uv run python eval/evaluate.py test         # accuracy on hand-labelled jobs
 uv run python eval/evaluate_cvs.py test     # accuracy on made-up CVs
-(cd ../web && npm test)                     # cover letter wording
+(cd ../web && npm test)                     # cover letter wording and job filters
 ```
 
 `eval/labels.csv` holds the labels. Job descriptions belong to the employers, so they stay in
