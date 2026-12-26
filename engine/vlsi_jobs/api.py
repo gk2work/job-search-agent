@@ -129,7 +129,10 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
         for skill in load_skills():
             groups.setdefault(skill.group, []).append(skill.name)
         return {
-            "domains": [{"id": d.id, "name": d.name, "group": d.group} for d in taxonomy.domains.values()],
+            "domains": [
+                {"id": d.id, "name": d.name, "group": d.group, "search": d.search[0]}
+                for d in taxonomy.domains.values()
+            ],
             "skills": groups,
             "cities": list(CITIES),
             "coverage": coverage(),

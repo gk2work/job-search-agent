@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { findJobs, trackJob } from './api'
+import Elsewhere from './Elsewhere'
 import { activeCount, choices, narrow, NO_FILTERS, sortJobs } from './filters'
 import Icon from './Icon'
 import { BANDS, Monogram, posted, Score } from './JobParts'
@@ -301,6 +302,14 @@ export default function Jobs({ options, profile, user, guard, onSignIn, onEdit, 
       </div>
 
       <Problem>{error || forget.error}</Problem>
+      {(result || error) && (
+        <Elsewhere
+          key={result?.total === 0}
+          domains={options.domains.filter((d) => profile.domains.includes(d.id))}
+          cities={profile.cities}
+          open={result?.total === 0}
+        />
+      )}
       {!result && !error && <Loading />}
       {result?.total === 0 && (
         <div className="card empty">

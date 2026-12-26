@@ -124,6 +124,11 @@ def test_oversized_and_foreign_requests_are_refused(client):
         assert client.post("/api/jobs", json=search, headers=headers).status_code == status
 
 
+def test_every_domain_has_a_title_to_search_for_elsewhere(client):
+    titles = {d["id"]: d["search"] for d in client.get("/api/options").json()["domains"]}
+    assert titles["dft"] == "DFT engineer" and all(titles.values())
+
+
 def test_the_front_page_figures_are_real(client, store):
     add_job(store, "twin", "DFT Engineer", "Pune, India")  # the same advert again is not another job
     coverage = client.get("/api/options").json()["coverage"]

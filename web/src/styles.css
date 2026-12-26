@@ -752,6 +752,41 @@ main .saved {
   margin: 0 0 12px;
   color: var(--soft);
 }
+.elsewhere {
+  margin-bottom: 24px;
+  padding: 12px 24px;
+}
+.elsewhere summary {
+  padding: 4px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.elsewhere label {
+  display: inline;
+  margin: 0 8px 0 0;
+  color: var(--soft);
+}
+.elsewhere ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.elsewhere li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.elsewhere a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.elsewhere li > span {
+  flex: 1 1 220px;
+}
 .notes {
   margin-top: 32px;
   color: var(--soft);

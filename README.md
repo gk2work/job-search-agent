@@ -14,6 +14,8 @@ them into 18 domains, including RTL design, verification, physical design, STA, 
   advert is. You can filter by match, city, company and date.
 - **Helps you apply.** It compares a job with your CV and drafts a short cover letter. You apply
   yourself on the company's own page; nothing is ever submitted for you.
+- **Searches elsewhere.** Links open a ready-made search for your domain and city on LinkedIn and
+  Google. Their jobs are not read or ranked.
 - **Tracks applications.** With an account, you can keep notes on each application and get new matches
   by email.
 
