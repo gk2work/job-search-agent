@@ -15,6 +15,14 @@ companies:
   - {id: graphcore, name: Graphcore, platform: greenhouse, board: graphcore}
   - {id: baya_systems, name: Baya Systems, platform: greenhouse, board: bayasystems}
   - {id: ethernovia, name: Ethernovia, platform: greenhouse, board: ethernovia}
+  - {id: encharge, name: EnCharge AI, platform: greenhouse, board: enchargeai36}
+  - {id: innophase, name: InnoPhase IoT, platform: greenhouse, board: innophaseiot}
+  - {id: quantbox, name: Quantbox Research, platform: greenhouse, board: quantboxresearchpte, mixed: true}
+  - {id: kandou, name: Kandou AI, platform: ashby, board: kandou-ai}
+  - {id: lumilens, name: Lumilens, platform: ashby, board: lumilens}
+  - {id: architect_labs, name: Architect Labs, platform: ashby, board: architect}
+  - {id: upscale_ai, name: Upscale AI, platform: lever, board: upscale-ai}
+  - {id: mythic, name: Mythic, platform: lever, board: mythic-ai.com}
   - {id: omni_design, name: Omni Design, platform: lever, board: omnidesigntech}
   - {id: velaura, name: Velaura AI, platform: lever, board: velaura}
   - {id: texas_instruments, name: Texas Instruments, platform: oracle, host: edbz.fa.us2.oraclecloud.com, site: CX}

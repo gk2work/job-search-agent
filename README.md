@@ -3,7 +3,7 @@
 Upload your CV and see open chip design jobs in India, ranked by how well they fit you, with the
 reasons for each match.
 
-VLSI Job reads openings from more than 30 chip and technology companies' own career sites and sorts
+VLSI Job reads openings from more than 40 chip and technology companies' own career sites and sorts
 them into 18 domains, including RTL design, verification, physical design, STA, DFT, analog and layout.
 
 ## What it does
