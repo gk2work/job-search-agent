@@ -24,7 +24,7 @@ def test_upload_errors_are_explained(client):
     for body, status, words in [
         (b"not a cv", 422, "PDF or a Word file"),
         (b"", 422, "No file was received"),
-        (b"%PDF" + b"0" * MAX_BYTES, 413, "larger than 5 MB"),
+        (b"%PDF" + b"0" * MAX_BYTES, 413, "larger than 4 MB"),
     ]:
         response = client.post("/api/cv", content=body)
         assert response.status_code == status

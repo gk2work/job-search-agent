@@ -65,8 +65,8 @@ def run(site, store, company=ACME, india_only=False):
 
 
 @pytest.fixture
-def store(tmp_path):
-    return Store(f"sqlite:///{tmp_path}/jobs.db")
+def store(db_url):
+    return Store(db_url("jobs"))
 
 
 def test_new_job_is_stored_with_domain_country_and_experience(store):

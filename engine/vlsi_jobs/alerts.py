@@ -71,7 +71,7 @@ def send_alerts(
     report, failures = AlertReport(), 0
     accounts.tidy()
     people = accounts.due_alerts(at)
-    rows = store.search(country="IN", limit=None, repeats=True) if people else []
+    rows = store.adverts("IN") if people else []
     for person in people:
         since = as_utc(person.alerted_at)
         tracked = {(t.company_id, t.external_id) for t in accounts.tracked(person.id)}

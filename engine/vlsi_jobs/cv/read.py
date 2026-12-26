@@ -9,7 +9,7 @@ from xml.etree import ElementTree
 
 import pypdfium2 as pdfium
 
-MAX_BYTES = 5 * 1024 * 1024
+MAX_BYTES = 4 * 1024 * 1024  # Vercel accepts requests up to 4.5 MB
 MAX_PAGES = 12
 MAX_XML_BYTES = 20 * 1024 * 1024
 MAX_CHARS = 60_000
@@ -25,7 +25,7 @@ class UnreadableCV(Exception):
 
 def read_cv(data: bytes) -> str:
     if len(data) > MAX_BYTES:
-        raise UnreadableCV("This file is larger than 5 MB. Please upload a smaller one.")
+        raise UnreadableCV("This file is larger than 4 MB. Please upload a smaller one.")
     if data.startswith(b"%PDF"):
         text = _read_pdf(data)
     elif data.startswith(b"PK"):

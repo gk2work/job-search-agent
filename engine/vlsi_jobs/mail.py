@@ -29,6 +29,7 @@ class Settings:
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = field(default="", repr=False)
+    hosted: bool = False  # behind a host that adds the visitor's address; see hosted.py
 
     @property
     def secure(self) -> bool:

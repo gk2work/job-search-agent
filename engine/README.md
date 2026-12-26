@@ -42,7 +42,8 @@ Sign-in codes and job alerts are printed in this terminal until a mail server is
 The site works without an account. Signing in, with a code sent by email instead of a password, adds
 a tracker for applications and new matches by email.
 
-People's data is in `people.db`, apart from the jobs in `jobs.db`: email address, confirmed profile,
+People's data is in `people.db`, apart from the jobs in `jobs.db` (when hosted, both are in one Postgres
+database, set with `VLSI_DATABASE_URL`): email address, confirmed profile,
 tracked jobs and alert choice. CVs are never kept. Sign-in codes and sessions are stored only as
 hashes. In their account a person can download everything or delete it, which removes every row about
 them. The website's privacy page says the same; **change it whenever what is stored changes.**
@@ -63,8 +64,10 @@ To send real email, copy `.env.example` to `.env` and fill it in.
 
 - Set everything in `.env.example`. The server refuses to start on a public address without https, a
   mail server and a contact address.
-- Put a web server that handles https (such as Caddy) in front, on the same machine. Run one
-  server process: limits on uploads and sign-ins are counted in its memory.
+- For free hosting on Vercel, follow [HOSTING.md](../HOSTING.md). On your own server, put a web server
+  that handles https (such as Caddy) in front, on the same machine, and run one server process: limits on
+  uploads and sign-ins are counted in its memory. The privacy page names Vercel and Neon, so change it if
+  you host elsewhere.
 - Turn off or shorten that web server's access log, or mention it on the privacy page.
 - Back up `people.db`, delete old backups on a schedule, and say on the privacy page how long they last.
 - Have someone check the privacy page against the law that applies, such as India's Digital Personal
@@ -178,7 +181,7 @@ skill, then run `uv run vlsi-jobs reclassify` (about half a minute). Add a compa
 ## Test it
 
 ```bash
-uv run pytest
+uv run pytest                               # add VLSI_TEST_DATABASE_URL to test on an empty local Postgres
 uv run ruff check .
 uv run python eval/evaluate.py test         # accuracy on hand-labelled jobs
 uv run python eval/evaluate_cvs.py test     # accuracy on made-up CVs

@@ -46,6 +46,10 @@ server.
 To collect jobs from every company, run `uv run vlsi-jobs refresh`. The first run takes about half an
 hour, because it reads each site slowly on purpose.
 
+## Put it online for free
+
+[HOSTING.md](HOSTING.md) explains how to run VLSI Job on the free plans of Vercel, Neon and GitHub.
+
 ## What to expect
 
 - It doesn't cover every company. Some career sites don't allow automated reading, and LinkedIn and
@@ -60,6 +64,8 @@ hour, because it reads each site slowly on purpose.
 | --- | --- |
 | [`engine`](engine) | Collects, sorts and ranks jobs, reads CVs and runs the server (Python) |
 | [`web`](web) | The website (React) |
+
+`api`, `vercel.json` and `requirements.txt` at the top level are for hosting on Vercel.
 
 The [engine guide](engine/README.md) covers how matching works, adding companies and skills, running the
 tests, and what to do before putting the site on the internet.

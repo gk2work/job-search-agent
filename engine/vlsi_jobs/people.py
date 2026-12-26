@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 import sqlalchemy as sa
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 
@@ -21,9 +21,13 @@ from .accounts import (
     as_utc,
     clean_email,
 )
+from .db import storable
 from .mail import Mailer, Settings
 from .search import Search, safe_link
 from .store import Store
+
+MAX_ID = 2**31 - 1  # the largest a database id can be
+EntryId = Annotated[int, Path(ge=1, le=MAX_ID)]
 
 CODE_EMAIL = """\
 Your sign-in code is {code}
@@ -50,7 +54,7 @@ class AlertChoice(BaseModel):
 class NewTracked(BaseModel):
     """Either a job from the list, or one the person found elsewhere."""
 
-    job: int | None = None
+    job: int | None = Field(default=None, ge=1, le=MAX_ID)
     title: str = Field(default="", max_length=200)
     company: str = Field(default="", max_length=200)
     url: str = Field(default="", max_length=2000)
@@ -58,12 +62,17 @@ class NewTracked(BaseModel):
     @field_validator("title", "company", "url")
     @classmethod
     def _tidy(cls, value: str) -> str:
-        return " ".join(value.split())
+        return " ".join(storable(value).split())
 
 
 class TrackedChange(BaseModel):
     status: Literal["saved", "applied", "interviewing", "offer", "ended"] | None = None
     note: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("note")
+    @classmethod
+    def _storable(cls, value: str | None) -> str | None:
+        return value and storable(value)
 
 
 def _iso(when: datetime | None) -> str | None:
@@ -229,12 +238,12 @@ def people_router(
             raise HTTPException(409, f"You can track up to {MAX_TRACKED} jobs. Remove some first.") from None
 
     @router.patch("/tracked/{entry}", status_code=204)
-    def change_tracked(entry: int, body: TrackedChange, user: User) -> None:
+    def change_tracked(entry: EntryId, body: TrackedChange, user: User) -> None:
         if not accounts.change_tracked(user.id, entry, status=body.status, note=body.note):
             raise HTTPException(404, "This job is no longer in your tracker.")
 
     @router.delete("/tracked/{entry}", status_code=204)
-    def untrack(entry: int, user: User) -> None:
+    def untrack(entry: EntryId, user: User) -> None:
         accounts.untrack(user.id, entry)
 
     # Mail programs may open links by themselves, so opening one only leads to a page with a button.
@@ -246,7 +255,7 @@ def people_router(
     @router.post("/stop-alerts/{token}", status_code=204)
     def stop_alerts(token: str, request: Request) -> None:
         limit(request, "stop-alerts", 60, 3600)
-        if not accounts.stop_alerts(token):
+        if not accounts.stop_alerts(storable(token)):
             raise HTTPException(404, "This link no longer works. Sign in to change your alerts.")
 
     return router, visitor

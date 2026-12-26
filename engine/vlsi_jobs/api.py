@@ -7,12 +7,14 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
 import anyio
 import anyio.to_process
 import anyio.to_thread
 import sqlalchemy as sa
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Path as InPath
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -24,7 +26,7 @@ from .cv.read import MAX_BYTES, UnreadableCV, read_cv
 from .limits import Limiter, visitor
 from .mail import Mailer, Settings
 from .match import Match
-from .people import people_router
+from .people import MAX_ID, people_router
 from .places import CITIES, find_cities
 from .search import Search, find_matches, safe_link
 from .store import Store
@@ -36,6 +38,7 @@ MAX_JOBS = 500
 MAX_JSON = 64 * 1024  # everything except a CV is small
 CVS_PER_HOUR = 30  # from one visitor, as are the limits below
 SEARCHES_PER_MINUTE = 60
+JobId = Annotated[int, InPath(ge=1, le=MAX_ID)]
 WEBSITE = Path(__file__).parent.parent.parent / "web" / "dist"
 
 
@@ -61,13 +64,13 @@ async def _body(request: Request) -> bytes:
     async for chunk in request.stream():
         data += chunk
         if len(data) > MAX_BYTES:
-            raise HTTPException(413, "This file is larger than 5 MB. Please upload a smaller one.")
+            raise HTTPException(413, "This file is larger than 4 MB. Please upload a smaller one.")
     if not data:
         raise HTTPException(422, "No file was received. Please choose your CV again.")
     return bytes(data)
 
 
-def _refusal(request: Request) -> JSONResponse | None:
+def _refusal(request: Request, hosted: bool) -> JSONResponse | None:
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return None
     # Another website may not act as a signed-in visitor. Every current browser sends this header.
@@ -75,7 +78,9 @@ def _refusal(request: Request) -> JSONResponse | None:
         return JSONResponse({"detail": "This request came from another website."}, 403)
     if not re.fullmatch(r"/api/(jobs/\d+/)?cv", request.url.path):
         size = request.headers.get("content-length", "0")
-        if "transfer-encoding" in request.headers or not size.isdecimal() or int(size) > MAX_JSON:
+        # A host has its own limit, and may pass requests on without saying their size.
+        unsized = "transfer-encoding" in request.headers and not hosted
+        if unsized or not size.isdecimal() or int(size) > MAX_JSON:
             return JSONResponse({"detail": "This request is too large."}, 413)
     return None
 
@@ -89,7 +94,9 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
     limiter = Limiter()
 
     def limit(request: Request, action: str, most: int, seconds: int) -> None:
-        who = visitor(request.client.host if request.client else None)
+        # A host such as Vercel stands in between, and says who is really asking.
+        address = request.headers.get("x-real-ip") if settings.hosted else None
+        who = visitor(address or (request.client.host if request.client else None))
         if not limiter.allow(action, who, most, seconds):
             raise HTTPException(429, "That’s a lot of requests in a short time. Please try again later.")
 
@@ -101,7 +108,7 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
 
     @app.middleware("http")
     async def headers(request: Request, call_next) -> Response:
-        response = _refusal(request) or await call_next(request)
+        response = _refusal(request, settings.hosted) or await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = (
@@ -159,7 +166,7 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
         return job
 
     @app.post("/api/jobs/{job_id}/help")
-    def application_help(job_id: int, search: Search, request: Request) -> dict:
+    def application_help(job_id: JobId, search: Search, request: Request) -> dict:
         limit(request, "jobs", SEARCHES_PER_MINUTE, 60)
         job = find_job(job_id)
         return {
@@ -173,7 +180,7 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
         }
 
     @app.post("/api/jobs/{job_id}/cv")
-    async def cv_for_job(job_id: int, request: Request) -> dict:
+    async def cv_for_job(job_id: JobId, request: Request) -> dict:
         """Lines from the CV that answer this advert. Like every CV, it is read and then forgotten."""
         job = await anyio.to_thread.run_sync(find_job, job_id)
         found = await read_upload(request, _read_text)
@@ -185,7 +192,7 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
     @app.post("/api/jobs")
     def jobs(search: Search, request: Request) -> dict:
         limit(request, "jobs", SEARCHES_PER_MINUTE, 60)
-        rows = store.search(country="IN", limit=None, repeats=True)
+        rows = store.adverts("IN")
         entries, left_out = find_matches(rows, search, date.today())
         user = who_is(request)
         tracked = {(t.company_id, t.external_id): t for t in accounts.tracked(user.id)} if user else {}

@@ -70,8 +70,8 @@ def test_only_the_persons_own_relevant_lines_are_offered(client, job, make):
 def test_uploads_for_a_job_have_the_same_rules(client, job):
     assert client.post(f"/api/jobs/{job}/cv", content=b"not a cv").status_code == 422
     assert client.post("/api/jobs/999/cv", content=pdf(CV)).status_code == 404
-    big = client.post(f"/api/jobs/{job}/cv", content=b"%PDF" + b"0" * (5 * 1024 * 1024))
-    assert big.status_code == 413 and "5 MB" in big.json()["detail"]
+    big = client.post(f"/api/jobs/{job}/cv", content=b"%PDF" + b"0" * (4 * 1024 * 1024))
+    assert big.status_code == 413 and "4 MB" in big.json()["detail"]
 
 
 def test_leftover_tags_are_not_shown(client, store):

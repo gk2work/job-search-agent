@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import os
 import sys
 
 from .accounts import Accounts
@@ -30,9 +31,12 @@ def _show(report: Report) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vlsi-jobs")
-    parser.add_argument("--db", default="sqlite:///jobs.db", help="database URL")
+    hosted = os.environ.get("VLSI_DATABASE_URL", "").strip()  # one database for both
+    parser.add_argument("--db", default=hosted or "sqlite:///jobs.db", help="database URL")
     parser.add_argument(
-        "--people-db", default="sqlite:///people.db", help="database URL for accounts and tracked jobs"
+        "--people-db",
+        default=hosted or "sqlite:///people.db",
+        help="database URL for accounts and tracked jobs",
     )
     parser.add_argument(
         "-v", "--verbose", action="count", default=0, help="show waits; -vv shows every request"
@@ -90,6 +94,9 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(exc))
         accounts, mailer = Accounts(args.people_db), Mailer(settings)
         if args.command == "alerts":
+            if hosted and not settings.secure:
+                # Emails would be printed instead of sent, perhaps into a public log.
+                parser.error("set VLSI_SITE_URL and the mail settings before emailing people")
             done = send_alerts(store, accounts, mailer, settings)
             print(f"{done.sent} sent, {done.nothing_new} had nothing new, {done.failed} failed")
             return 1 if done.failed else 0

@@ -4,7 +4,7 @@ import Icon from './Icon'
 import { asDay } from './JobParts'
 import Problem from './Problem'
 
-const MAX_BYTES = 5 * 1024 * 1024
+const MAX_BYTES = 4 * 1024 * 1024
 
 export default function Upload({ options, signedIn, onRead, onSkip }) {
   const [busy, setBusy] = useState('')
@@ -17,7 +17,7 @@ export default function Upload({ options, signedIn, onRead, onSkip }) {
     if (!file || busy) return
     setError('')
     if (file.size > MAX_BYTES) {
-      setError('This file is larger than 5 MB. Please upload a smaller one.')
+      setError('This file is larger than 4 MB. Please upload a smaller one.')
       return
     }
     setBusy(file.name)
@@ -87,7 +87,7 @@ export default function Upload({ options, signedIn, onRead, onSkip }) {
             <button className="primary" disabled={Boolean(busy)} onClick={() => input.current.click()}>
               {busy ? 'Reading your CV…' : 'Choose your CV'}
             </button>
-            <p>{busy || 'or drop it here. PDF or Word (.docx), up to 5 MB.'}</p>
+            <p>{busy || 'or drop it here. PDF or Word (.docx), up to 4 MB.'}</p>
           </div>
           <Problem>{error}</Problem>
           <p className="help">

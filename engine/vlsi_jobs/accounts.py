@@ -1,6 +1,6 @@
 """People's data: accounts, sign-in codes, sessions and tracked jobs.
 
-Kept in its own database, apart from the job pool, so the jobs can be copied or rebuilt freely.
+In its own tables, and on one computer in its own file, so the jobs can be copied or rebuilt freely.
 Codes and session tokens are stored only as hashes. Deleting an account deletes every row about it.
 """
 
@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 import sqlalchemy as sa
+
+from .db import connect
 
 CODE_LIFE = timedelta(minutes=10)
 CODE_TRIES = 5
@@ -117,7 +119,7 @@ def _hash(*parts: str) -> str:
 
 class Accounts:
     def __init__(self, url: str = "sqlite:///people.db"):
-        self.engine = sa.create_engine(url)
+        self.engine = connect(url)
         if self.engine.dialect.name == "sqlite":
             path = self.engine.url.database
             if path and path != ":memory:":

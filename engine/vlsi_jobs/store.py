@@ -1,15 +1,17 @@
-"""Job storage. SQLite for local use; pass a Postgres URL to move without code changes."""
+"""Job storage: SQLite on one computer, or Postgres when hosted."""
 
 from __future__ import annotations
 
 import hashlib
 import re
+import time
 from datetime import UTC, datetime
 from typing import Any
 
 import sqlalchemy as sa
 
 from .classify import Classification
+from .db import connect, storable
 from .match import job_skills
 from .models import Posting
 from .taxonomy import load_companies
@@ -51,8 +53,11 @@ def fingerprint(posting: Posting) -> str:
 
 
 class Store:
-    def __init__(self, url: str = "sqlite:///jobs.db"):
-        self.engine = sa.create_engine(url)
+    def __init__(self, url: str = "sqlite:///jobs.db", keep_seconds: float = 0):
+        """`keep_seconds`: how long lists of open jobs may be reused before reading them again."""
+        self.keep_seconds = keep_seconds
+        self.kept: dict[tuple[str, str], tuple[float, Any]] = {}
+        self.engine = connect(url)
         metadata.create_all(self.engine)
         # Databases made before skills were stored; `reclassify` fills the new column.
         if "skills" not in {c["name"] for c in sa.inspect(self.engine).get_columns("jobs")}:
@@ -74,12 +79,12 @@ class Store:
     ) -> None:
         now = datetime.now(UTC)
         values: dict[str, Any] = {
-            "title": posting.title,
-            "url": posting.url,
-            "location": posting.location,
+            "title": storable(posting.title)[:512],
+            "url": storable(posting.url),
+            "location": storable(posting.location),
             "country": posting.country,
             "posted_on": posting.posted_on,
-            "description": posting.description,
+            "description": storable(posting.description),
             "experience_min": experience[0],
             "experience_max": experience[1],
             "status": result.status,
@@ -157,17 +162,14 @@ class Store:
         country: str | None = None,
         years: float | None = None,
         limit: int | None = 20,
-        repeats: bool = False,
     ) -> list[sa.Row]:
-        """Open jobs, newest first. Repeat adverts are removed unless asked for."""
-        query = sa.select(jobs).where(jobs.c.closed_at.is_(None), jobs.c.status == "classified")
-        if not repeats:
-            newest = (
-                sa.select(sa.func.max(jobs.c.id))
-                .where(jobs.c.closed_at.is_(None))
-                .group_by(jobs.c.fingerprint)
-            )
-            query = query.where(jobs.c.id.in_(newest))
+        """Open jobs, newest first, without repeat adverts."""
+        newest = (
+            sa.select(sa.func.max(jobs.c.id)).where(jobs.c.closed_at.is_(None)).group_by(jobs.c.fingerprint)
+        )
+        query = sa.select(jobs).where(
+            jobs.c.closed_at.is_(None), jobs.c.status == "classified", jobs.c.id.in_(newest)
+        )
         if domains:
             query = query.where(jobs.c.domain.in_(domains))
         if country:
@@ -177,6 +179,29 @@ class Store:
         query = query.order_by(jobs.c.posted_on.desc().nulls_last(), jobs.c.id.desc()).limit(limit)
         with self.engine.connect() as db:
             return list(db.execute(query))
+
+    def _keep(self, name: str, country: str, read: Any) -> Any:
+        found = self.kept.get((name, country))
+        if not found or time.monotonic() - found[0] >= self.keep_seconds:
+            found = self.kept[name, country] = (time.monotonic(), read())
+        return found[1]
+
+    def adverts(self, country: str) -> list[sa.Row]:
+        """Every open advert, repeats included, with only what ranking and lists need."""
+        # The long description is needed only for jobs stored before skills were.
+        text = sa.case((jobs.c.skills.is_(None), jobs.c.description), else_="").label("description")
+        columns = [c for c in jobs.c if c.name not in ("description", "reasons", "fingerprint")]
+        query = (
+            sa.select(*columns, text)
+            .where(jobs.c.closed_at.is_(None), jobs.c.status == "classified", jobs.c.country == country)
+            .order_by(jobs.c.posted_on.desc().nulls_last(), jobs.c.id.desc())
+        )
+
+        def read() -> list[sa.Row]:
+            with self.engine.connect() as db:
+                return list(db.execute(query))
+
+        return self._keep("adverts", country, read)
 
     def job(self, job_id: int) -> sa.Row | None:
         with self.engine.connect() as db:
@@ -193,6 +218,9 @@ class Store:
 
     def coverage(self, country: str) -> tuple[int, list[str], datetime | None]:
         """(different jobs open, companies with one, when a job was last seen on its site)."""
+        return self._keep("coverage", country, lambda: self._coverage(country))
+
+    def _coverage(self, country: str) -> tuple[int, list[str], datetime | None]:
         here = (jobs.c.closed_at.is_(None), jobs.c.status == "classified", jobs.c.country == country)
         with self.engine.connect() as db:
             count, updated = db.execute(

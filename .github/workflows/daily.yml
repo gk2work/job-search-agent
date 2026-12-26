@@ -1,0 +1,45 @@
+# Collects new jobs once a day, then emails people their new matches. See HOSTING.md.
+# This repository is public, so anyone can read these logs. They must never show people's data.
+name: Daily jobs
+
+on:
+  schedule:
+    - cron: "30 0 * * *" # 6:00 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-jobs
+
+jobs:
+  collect:
+    # Runs only once the site is set up, and never in copies of this repository.
+    if: github.repository == 'gk2work/job-search-agent' && vars.VLSI_DAILY == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: engine
+    env:
+      VLSI_DATABASE_URL: ${{ secrets.VLSI_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pipx install uv
+      - run: uv sync --locked --no-dev
+      - name: Collect jobs
+        run: uv run --no-dev vlsi-jobs refresh
+      - name: Email new matches
+        # One company's site being down should not stop the emails.
+        if: success() || failure()
+        env:
+          VLSI_SITE_URL: ${{ secrets.VLSI_SITE_URL }}
+          VLSI_CONTACT: ${{ secrets.VLSI_CONTACT }}
+          VLSI_MAIL_FROM: ${{ secrets.VLSI_MAIL_FROM }}
+          VLSI_SMTP_HOST: ${{ secrets.VLSI_SMTP_HOST }}
+          VLSI_SMTP_USER: ${{ secrets.VLSI_SMTP_USER }}
+          VLSI_SMTP_PASSWORD: ${{ secrets.VLSI_SMTP_PASSWORD }}
+        run: uv run --no-dev vlsi-jobs alerts

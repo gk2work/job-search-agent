@@ -36,17 +36,25 @@ export default function Privacy({ contact }) {
         delivers our email sees your address and what those emails say.
       </p>
 
+      <h2>Where it is kept</h2>
+      <p>
+        This site runs on Vercel, and accounts are kept in a database run by Neon. Both work in Singapore, so
+        your data is handled outside India. They process it for us.
+      </p>
+
       <h2>Cookies and visits</h2>
       <p>
         One cookie keeps you signed in for up to 30 days. There is no advertising and no tracking of your
         visits. To stop abuse, we count requests from each internet address in memory and don’t write them down.
+        Our hosting company sees each visit, as any host does, and may keep technical logs for a short time.
         If you ask for a sign-in code but don’t use it, we clear that address after a day.
       </p>
 
       <h2>Your choices</h2>
       <p>
         In your account you can download everything we hold, turn off emails, or delete the account. Deleting
-        removes all of it from our database at once.
+        removes all of it from our database at once. The database’s recovery history, which only we can use to
+        undo a mistake, forgets it within a day.
       </p>
       {contact && (
         <p>

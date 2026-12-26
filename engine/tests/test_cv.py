@@ -145,7 +145,7 @@ BOMB = f'<!DOCTYPE d [<!ENTITY a "aaaa">]><w:document xmlns:w="{W}">&a;</w:docum
         (b"%PDF-1.7 broken", "could not be opened"),
         (b"PK\x03\x04 broken", "could not be opened"),
         (b"\xd0\xcf\x11\xe0 old word", "older Word file"),
-        (b"%PDF" + b"0" * MAX_BYTES, "larger than 5 MB"),
+        (b"%PDF" + b"0" * MAX_BYTES, "larger than 4 MB"),
         (pdf("Too short"), "almost no text"),
         (docx("", BOMB), "read safely"),
         (docx("", " " * (21 * 1024 * 1024)), "read safely"),

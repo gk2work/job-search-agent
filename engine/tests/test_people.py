@@ -3,6 +3,7 @@ import stat
 from datetime import timedelta
 
 import pytest
+from conftest import on_sqlite
 from fastapi.testclient import TestClient
 
 from vlsi_jobs import accounts as accounts_module
@@ -168,6 +169,7 @@ def test_export_holds_everything_we_keep(asha):
     assert data["tracked_jobs"][0]["title"] == "DFT Engineer"
 
 
+@on_sqlite
 def test_deleting_an_account_leaves_nothing_behind(asha, ravi, tmp_path):
     asha.post("/api/tracked", json={"title": "Secret role", "company": "Acme"})
     ravi.post("/api/tracked", json={"job": 1})
@@ -180,6 +182,7 @@ def test_deleting_an_account_leaves_nothing_behind(asha, ravi, tmp_path):
     assert rows == {"users": 1, "tracked_jobs": 1}  # Ravi's
 
 
+@on_sqlite
 def test_secrets_are_not_stored_readably(accounts, tmp_path):
     ticket, code = accounts.start_sign_in("a@example.com")
     token = accounts.finish_sign_in(ticket, code)
