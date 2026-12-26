@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import re
-from collections.abc import Callable
+import subprocess
+import sys
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import anyio
-import anyio.to_process
 import anyio.to_thread
 import sqlalchemy as sa
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -21,8 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .accounts import Accounts
 from .apply import lines_for_job, what_they_ask
-from .cv.profile import build_profile
-from .cv.read import MAX_BYTES, UnreadableCV, read_cv
+from .cv.read import MAX_BYTES
 from .limits import Limiter, visitor
 from .mail import Mailer, Settings
 from .match import Match
@@ -42,20 +42,15 @@ JobId = Annotated[int, InPath(ge=1, le=MAX_ID)]
 WEBSITE = Path(__file__).parent.parent.parent / "web" / "dist"
 
 
-def draft_profile(data: bytes) -> dict:
-    """Runs in a separate process, so a file that hangs or crashes the reader cannot stop the site."""
-    try:
-        return build_profile(read_cv(data)).as_dict()
-    except UnreadableCV as exc:
-        return {"error": str(exc)}
+async def _read_apart(data: bytes, wanted: Literal["profile", "text"]) -> dict | None:
+    """Reads a CV in a separate process. None means that process crashed.
 
-
-def _read_text(data: bytes) -> dict:
-    """Runs in a separate process, like `draft_profile`."""
-    try:
-        return {"text": read_cv(data)}
-    except UnreadableCV as exc:
-        return {"error": str(exc)}
+    Not anyio.to_process or multiprocessing: both run the main program again, which on Vercel starts
+    a second server and never answers.
+    """
+    command = [sys.executable, "-m", "vlsi_jobs.cv.worker", wanted]
+    done = await anyio.run_process(command, input=data, stderr=subprocess.DEVNULL, check=False)
+    return json.loads(done.stdout) if done.returncode == 0 else None
 
 
 async def _body(request: Request) -> bytes:
@@ -140,15 +135,13 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
             "coverage": coverage(),
         }
 
-    async def read_upload(request: Request, reader: Callable[[bytes], dict]) -> dict:
+    async def read_upload(request: Request, wanted: Literal["profile", "text"]) -> dict:
         limit(request, "cv", CVS_PER_HOUR, 3600)
         data = await _body(request)
         found = None
         with anyio.move_on_after(READ_SECONDS):
-            try:
-                found = await anyio.to_process.run_sync(reader, data, cancellable=True, limiter=readers)
-            except anyio.BrokenWorkerProcess:
-                found = None
+            async with readers:
+                found = await _read_apart(data, wanted)
         if found is None:
             raise HTTPException(422, "We could not read this file. Please try exporting it as a new PDF.")
         if "error" in found:
@@ -157,7 +150,7 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
 
     @app.post("/api/cv")
     async def cv(request: Request) -> dict:
-        return await read_upload(request, draft_profile)
+        return await read_upload(request, "profile")
 
     def find_job(job_id: int) -> sa.Row:
         job = store.job(job_id)
@@ -183,7 +176,7 @@ def create_app(store: Store, accounts: Accounts, mailer: Mailer, settings: Setti
     async def cv_for_job(job_id: JobId, request: Request) -> dict:
         """Lines from the CV that answer this advert. Like every CV, it is read and then forgotten."""
         job = await anyio.to_thread.run_sync(find_job, job_id)
-        found = await read_upload(request, _read_text)
+        found = await read_upload(request, "text")
         return lines_for_job(found["text"], job)
 
     people, who_is = people_router(store, accounts, mailer, settings, limit, company_names)

@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 from conftest import add_job
 from cv_files import docx, pdf
@@ -36,6 +38,19 @@ def test_a_file_that_hangs_the_reader_is_given_up_on(client, monkeypatch):
     assert client.post("/api/cv", content=pdf(CV)).status_code == 422
     monkeypatch.undo()
     assert client.post("/api/cv", content=pdf(CV)).status_code == 200
+
+
+def test_reading_a_cv_never_runs_the_main_program_again(client, monkeypatch, tmp_path):
+    launcher = tmp_path / "launcher.py"  # Vercel's starts a server, so running it twice never ends
+    launcher.write_text("import time; time.sleep(60)")
+    monkeypatch.setattr(sys.modules["__main__"], "__file__", str(launcher))
+    monkeypatch.setattr(api, "READ_SECONDS", 10)
+    assert client.post("/api/cv", content=pdf(CV)).status_code == 200
+
+
+def test_a_file_that_crashes_the_reader_is_refused(client, monkeypatch):
+    monkeypatch.setattr(sys, "executable", "false")
+    assert client.post("/api/cv", content=b"x").status_code == 422
 
 
 def test_jobs_follow_the_confirmed_profile(client):
