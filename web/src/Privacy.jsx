@@ -40,10 +40,11 @@ export default function Privacy({ contact, accounts }) {
         </>
       )}
 
-      <h2>Searching LinkedIn and Google</h2>
+      <h2>Searching other job sites</h2>
       <p>
-        We only link to them. When you open one of those links, that site gets the job title and place in the
-        search, and sees your visit as it would any other. We don’t send it your CV or profile.
+        We only link to LinkedIn, Google, Naukri and the others. When you open one of those links, that site gets
+        the job title and place in the search, and sees your visit as it would any other. We don’t send it your CV
+        or profile.
       </p>
 
       <h2>{accounts ? 'Where it is kept' : 'Where it is handled'}</h2>
