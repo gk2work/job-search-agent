@@ -58,7 +58,8 @@ An alert lists up to 10 strong or good matches found since the last one, and is 
 are none. People choose daily or weekly; it is off until they ask for it. Nothing here runs by
 itself, so schedule that line with cron or your host's scheduler. It also clears expired codes.
 
-To send real email, copy `.env.example` to `.env` and fill it in.
+To send real email, copy `.env.example` to `.env` and fill it in. A public site without a mail server
+has no accounts.
 
 ### Before making it public
 

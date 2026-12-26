@@ -35,6 +35,11 @@ class Settings:
     def secure(self) -> bool:
         return self.site_url.startswith("https://")
 
+    @property
+    def accounts(self) -> bool:
+        """People sign in with an emailed code, so a public site without a mail server has no accounts."""
+        return bool(self.smtp_host) or not self.secure
+
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ, port: int = 8000) -> Settings:
         def get(name: str, default: str = "") -> str:
@@ -57,10 +62,10 @@ class Settings:
         if url.hostname not in LOCAL:
             if url.scheme != "https" or not url.hostname:
                 raise BadSettings("VLSI_SITE_URL must start with https:// on a public site")
-            # Otherwise sign-in codes would be printed in the server's log.
-            missing = [n for n in ("SMTP_HOST", "MAIL_FROM", "CONTACT") if not get(n)]
-            if missing:
-                raise BadSettings(f"A public site also needs: {', '.join(f'VLSI_{n}' for n in missing)}")
+            missing = [n for n in ("MAIL_FROM", "CONTACT") if not get(n)]
+            if settings.smtp_host and missing:
+                names = ", ".join(f"VLSI_{n}" for n in missing)
+                raise BadSettings(f"A public site that sends email also needs: {names}")
         return settings
 
 

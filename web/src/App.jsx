@@ -29,6 +29,7 @@ const TITLES = {
   privacy: 'Privacy',
   'stop-alerts': 'Stop job emails',
 }
+const ACCOUNT_PAGES = ['tracker', 'sign-in', 'account', 'stop-alerts']
 const PAGES = [
   'upload',
   'profile',
@@ -44,7 +45,7 @@ const PAGES = [
 export default function App() {
   const [page, detail] = useRoute()
   const [options, setOptions] = useState(null)
-  const [me, setMe] = useState(null) // { user, contact } once loaded
+  const [me, setMe] = useState(null) // { user, contact, accounts } once loaded
   const [error, setError] = useState('')
   const [local, setLocal] = useState(loadProfile) // used only when signed out
   const [draft, setDraft] = useState(null) // what the CV reader suggested
@@ -57,7 +58,10 @@ export default function App() {
   const user = me?.user ?? null
   const profile = user ? user.profile : local
 
-  let view = PAGES.includes(page) ? page : profile ? 'jobs' : 'upload'
+  const accounts = Boolean(me?.accounts || user) // a site that can't send sign-in codes has none
+  const known = PAGES.includes(page) && (accounts || !ACCOUNT_PAGES.includes(page))
+
+  let view = known ? page : profile ? 'jobs' : 'upload'
   if ((view === 'jobs' || view === 'apply') && !profile) view = 'upload'
   if (view === 'account' && !user) view = 'sign-in'
   if (view === 'sign-in' && user) view = clash ? 'choose' : 'account'
@@ -177,10 +181,12 @@ export default function App() {
                   Jobs
                 </a>
               )}
-              <a href="#/tracker" aria-current={view === 'tracker' ? 'page' : undefined}>
-                Tracker
-              </a>
-              {user ? (
+              {accounts && (
+                <a href="#/tracker" aria-current={view === 'tracker' ? 'page' : undefined}>
+                  Tracker
+                </a>
+              )}
+              {!accounts ? null : user ? (
                 <a href="#/account" aria-current={view === 'account' ? 'page' : undefined}>
                   Account
                 </a>
@@ -244,7 +250,7 @@ export default function App() {
             profile={profile}
             user={user}
             guard={guard}
-            onSignIn={askToSignIn}
+            onSignIn={accounts ? askToSignIn : null}
             onEdit={() => go('profile')}
             onForget={forget}
           />
@@ -284,7 +290,7 @@ export default function App() {
             }}
           />
         )}
-        {ready && view === 'privacy' && <Privacy contact={me.contact} />}
+        {ready && view === 'privacy' && <Privacy contact={me.contact} accounts={accounts} />}
         {ready && view === 'stop-alerts' && (
           <StopAlerts token={detail} onStopped={() => changeUser({ alerts: 'off' })} />
         )}

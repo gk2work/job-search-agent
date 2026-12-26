@@ -20,7 +20,10 @@ def hosted_app() -> FastAPI:
     url = os.environ.get("VLSI_DATABASE_URL", "").strip()
     if not url:
         raise BadSettings("VLSI_DATABASE_URL is not set")
-    settings = replace(Settings.from_env(), hosted=True)
+    env = dict(os.environ)
+    if not env.get("VLSI_SITE_URL") and (address := env.get("VERCEL_PROJECT_PRODUCTION_URL")):
+        env["VLSI_SITE_URL"] = f"https://{address}"
+    settings = replace(Settings.from_env(env), hosted=True)
     if not settings.secure:
         raise BadSettings("VLSI_SITE_URL is not set")  # sign-in codes would be printed in the log
     return create_app(Store(url, keep_seconds=KEEP_JOBS_SECONDS), Accounts(url), Mailer(settings), settings)

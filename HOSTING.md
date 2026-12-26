@@ -5,14 +5,15 @@
 | Website and server | Vercel Hobby | personal or non-commercial use only; 4 hours of computing a month |
 | Jobs and accounts | Neon Free | 1 GB of storage, 5 GB of transfer a month (the jobs take about 25 MB) |
 | Daily job collection and alerts | GitHub Actions | free for public repositories |
-| Sign-in codes and alerts | a Gmail account | a daily sending limit |
+| Sign-in codes and alerts (optional) | a Gmail account | a daily sending limit |
 
 If VLSI Job starts earning money, or shows adverts, Vercel's free plan no longer covers it.
 
 ## Before you start
 
 Have someone other than its author review the security, and have the [privacy page](web/src/Privacy.jsx)
-checked against the law that applies. The site will hold people's email addresses and profiles.
+checked against the law that applies. The site reads people's CVs and, with email set up, holds their
+email addresses and profiles.
 
 ## 1. Database
 
@@ -21,7 +22,10 @@ checked against the law that applies. The site will hold people's email addresse
 
 This address is a password to everyone's data. Put it only in the places below, never in a file here.
 
-## 2. Email
+## 2. Email (optional)
+
+Without email the site has no accounts: people can upload a CV, see their matches and prepare an
+application, but there is no sign-in, tracker or job emails. You can add email later.
 
 Use a new Gmail account made for the site, because its address is shown to everyone who signs in.
 
@@ -33,11 +37,10 @@ or Amazon SES is more reliable.
 
 ## 3. Settings
 
-The same seven values go in two places.
+`VLSI_DATABASE_URL`, the address from Neon, goes in both places below. With email, add these to both too:
 
 | Name | Value |
 | --- | --- |
-| `VLSI_DATABASE_URL` | the address from Neon |
 | `VLSI_SITE_URL` | `https://vlsi-job.vercel.app` |
 | `VLSI_CONTACT` | an address for questions and complaints, shown on the privacy page |
 | `VLSI_MAIL_FROM` | `VLSI Job <the-new-account@gmail.com>` |

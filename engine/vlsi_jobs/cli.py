@@ -97,6 +97,9 @@ def main(argv: list[str] | None = None) -> int:
             if hosted and not settings.secure:
                 # Emails would be printed instead of sent, perhaps into a public log.
                 parser.error("set VLSI_SITE_URL and the mail settings before emailing people")
+            if not settings.accounts:
+                print("no mail server is set, so no emails were sent")
+                return 0
             done = send_alerts(store, accounts, mailer, settings)
             print(f"{done.sent} sent, {done.nothing_new} had nothing new, {done.failed} failed")
             return 1 if done.failed else 0

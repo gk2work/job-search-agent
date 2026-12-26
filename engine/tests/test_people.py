@@ -44,7 +44,7 @@ def later(monkeypatch, **gap):
 
 
 def test_sign_in_with_an_emailed_code(client, outbox):
-    assert client.get("/api/me").json() == {"user": None, "contact": "help@jobs.test"}
+    assert client.get("/api/me").json() == {"user": None, "contact": "help@jobs.test", "accounts": True}
     response = sign_in(client, outbox, " Asha@Example.com ")
     assert outbox.sent[0]["To"] == "asha@example.com"
     assert response.json() == {"email": "asha@example.com", "profile": None, "alerts": "off"}
@@ -54,7 +54,7 @@ def test_sign_in_with_an_emailed_code(client, outbox):
 
 
 def test_public_sites_use_a_secure_cookie(store, accounts, outbox):
-    settings = Settings(site_url="https://jobs.test")
+    settings = Settings(site_url="https://jobs.test", smtp_host="smtp.test")
     with TestClient(api.create_app(store, accounts, outbox, settings), base_url="https://jobs.test") as c:
         response = sign_in(c, outbox)
         assert response.headers["set-cookie"].startswith("__Host-session=")
@@ -250,7 +250,7 @@ def test_a_public_site_must_be_set_up_safely():
     assert "hunter2" not in repr(settings)
     for change in [
         {"VLSI_SITE_URL": "http://jobs.test"},
-        {"VLSI_SMTP_HOST": ""},
+        {"VLSI_MAIL_FROM": ""},
         {"VLSI_CONTACT": ""},
         {"VLSI_SMTP_PORT": "x"},
     ]:

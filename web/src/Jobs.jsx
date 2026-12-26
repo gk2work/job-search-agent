@@ -46,14 +46,16 @@ function Actions({ job, user, guard, onSignIn }) {
             In your tracker: {STATUSES[tracked.status]}
           </a>
         ) : (
-          <button
-            disabled={busy}
-            aria-label={`Save ${job.title}`}
-            onClick={() => (user ? save() : onSignIn('jobs'))}
-          >
-            <Icon name="bookmark" />
-            Save
-          </button>
+          onSignIn && (
+            <button
+              disabled={busy}
+              aria-label={`Save ${job.title}`}
+              onClick={() => (user ? save() : onSignIn('jobs'))}
+            >
+              <Icon name="bookmark" />
+              Save
+            </button>
+          )
         )}
       </div>
       <Problem>{error}</Problem>
@@ -289,7 +291,7 @@ export default function Jobs({ options, profile, user, guard, onSignIn, onEdit, 
             <Icon name="edit" />
             Edit profile
           </button>
-          {!alerts && (
+          {onSignIn && !alerts && (
             <button onClick={() => (user ? go('account') : onSignIn('account'))}>
               <Icon name="mail" />
               Email me new matches

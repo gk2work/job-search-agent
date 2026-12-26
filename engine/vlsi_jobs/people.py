@@ -112,10 +112,16 @@ def people_router(
     @router.get("/me")
     def me(request: Request) -> dict:
         user = visitor(request)
-        return {"user": about(user) if user else None, "contact": settings.contact}
+        return {
+            "user": about(user) if user else None,
+            "contact": settings.contact,
+            "accounts": settings.accounts,
+        }
 
     @router.post("/sign-in")
     def sign_in(body: SignIn, request: Request) -> dict:
+        if not settings.accounts:
+            raise HTTPException(404, "This site works without accounts.")
         limit(request, "sign-in", 10, 3600)
         email = clean_email(body.email)
         if not email:

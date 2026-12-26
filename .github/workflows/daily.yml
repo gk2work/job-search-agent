@@ -24,6 +24,7 @@ jobs:
         working-directory: engine
     env:
       VLSI_DATABASE_URL: ${{ secrets.VLSI_DATABASE_URL }}
+      VLSI_SMTP_HOST: ${{ secrets.VLSI_SMTP_HOST }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,13 +34,12 @@ jobs:
       - name: Collect jobs
         run: uv run --no-dev vlsi-jobs refresh
       - name: Email new matches
-        # One company's site being down should not stop the emails.
-        if: success() || failure()
+        # Only with a mail server. One company's site being down should not stop the emails.
+        if: (success() || failure()) && env.VLSI_SMTP_HOST != ''
         env:
           VLSI_SITE_URL: ${{ secrets.VLSI_SITE_URL }}
           VLSI_CONTACT: ${{ secrets.VLSI_CONTACT }}
           VLSI_MAIL_FROM: ${{ secrets.VLSI_MAIL_FROM }}
-          VLSI_SMTP_HOST: ${{ secrets.VLSI_SMTP_HOST }}
           VLSI_SMTP_USER: ${{ secrets.VLSI_SMTP_USER }}
           VLSI_SMTP_PASSWORD: ${{ secrets.VLSI_SMTP_PASSWORD }}
         run: uv run --no-dev vlsi-jobs alerts

@@ -94,12 +94,34 @@ def test_the_hosted_site_will_not_start_half_set_up(monkeypatch, db_url):
     for name, value in ready.items():
         monkeypatch.setenv(name, value)
     with TestClient(hosted_app(), base_url="https://jobs.test") as client:
-        assert client.get("/api/me").json() == {"user": None, "contact": "b@jobs.test"}
-    for name in ready:
+        assert client.get("/api/me").json() == {"user": None, "contact": "b@jobs.test", "accounts": True}
+    for name in ready.keys() - {"VLSI_SMTP_HOST"}:
         with monkeypatch.context() as without:
             without.delenv(name)
             with pytest.raises(BadSettings):
                 hosted_app()
+
+
+@pytest.fixture
+def no_mail(monkeypatch, db_url):
+    for name in ("VLSI_SITE_URL", "VLSI_SMTP_HOST", "VLSI_MAIL_FROM", "VLSI_CONTACT"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("VLSI_DATABASE_URL", db_url("site"))
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "jobs.test")
+
+
+def test_without_a_mail_server_the_site_works_but_has_no_accounts(no_mail, capsys):
+    with TestClient(hosted_app(), base_url="https://jobs.test") as client:
+        assert client.get("/api/me").json() == {"user": None, "contact": "", "accounts": False}
+        assert client.post("/api/jobs", json=SEARCH).status_code == 200
+        assert client.post("/api/sign-in", json={"email": "asha@example.com"}).status_code == 404
+    assert "code" not in capsys.readouterr().out
+
+
+def test_without_a_mail_server_no_alerts_are_sent_or_printed(no_mail, monkeypatch, capsys):
+    monkeypatch.setenv("VLSI_SITE_URL", "https://jobs.test")
+    assert main(["alerts"]) == 0
+    assert capsys.readouterr().out == "no mail server is set, so no emails were sent\n"
 
 
 def test_alerts_are_never_printed_in_a_public_log(monkeypatch, db_url, capsys):
